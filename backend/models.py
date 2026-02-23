@@ -325,3 +325,59 @@ class ChatHistory(Base):
     user_message = Column(Text)
     assistant_response = Column(Text)
     created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+
+class Coupon(Base):
+    __tablename__ = "coupons"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    code = Column(String(50), unique=True, nullable=False, index=True)
+    description = Column(String(255))
+    discount_type = Column(String(20), default="percentage")  # percentage, fixed
+    discount_value = Column(Float, nullable=False)
+    min_purchase = Column(Float, default=0)
+    max_uses = Column(Integer)  # null = unlimited
+    used_count = Column(Integer, default=0)
+    max_uses_per_user = Column(Integer, default=1)
+    valid_from = Column(DateTime(timezone=True), default=utc_now)
+    valid_until = Column(DateTime(timezone=True))
+    is_active = Column(Boolean, default=True)
+    applicable_perfumes = Column(JSON, default=[])  # empty = all products
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class CouponUsage(Base):
+    __tablename__ = "coupon_usages"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    coupon_id = Column(String(36), ForeignKey("coupons.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    order_id = Column(String(36), ForeignKey("orders.id", ondelete="SET NULL"), index=True)
+    discount_applied = Column(Float, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class WhatsAppMessage(Base):
+    __tablename__ = "whatsapp_messages"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    order_id = Column(String(36), ForeignKey("orders.id", ondelete="SET NULL"), index=True)
+    phone_number = Column(String(50), nullable=False)
+    message_type = Column(String(50), default="order_update")  # order_update, marketing, support
+    content = Column(Text, nullable=False)
+    status = Column(String(20), default="pending")  # pending, sent, delivered, failed
+    external_id = Column(String(255))
+    error_message = Column(Text)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    sent_at = Column(DateTime(timezone=True))
+
+class OrderTracking(Base):
+    __tablename__ = "order_trackings"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    order_id = Column(String(36), ForeignKey("orders.id", ondelete="CASCADE"), nullable=False, index=True)
+    status = Column(String(50), nullable=False)
+    description = Column(String(255))
+    location = Column(String(255))
+    tracking_code = Column(String(100))
+    carrier = Column(String(100))
+    created_at = Column(DateTime(timezone=True), default=utc_now)
