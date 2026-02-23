@@ -121,10 +121,17 @@ class TestCartAndCheckout:
             pytest.skip("Could not create cart")
         cart_id = response.json()["id"]
         
-        # Add item to cart
+        # Get perfume price first
+        perfume_response = requests.get(f"{BASE_URL}/api/perfumes/{TEST_PERFUME_ID}")
+        if perfume_response.status_code != 200:
+            pytest.skip("Could not get perfume price")
+        price = perfume_response.json()["price"]
+        
+        # Add item to cart with price
         add_response = requests.post(f"{BASE_URL}/api/cart/{cart_id}/items", json={
             "perfume_id": TEST_PERFUME_ID,
-            "quantity": 1
+            "quantity": 1,
+            "price": price
         })
         if add_response.status_code != 200:
             print(f"Could not add item to cart: {add_response.text}")
@@ -141,9 +148,16 @@ class TestCartAndCheckout:
     
     def test_add_item_to_cart(self, cart_id):
         """Test adding item to cart"""
+        # Get perfume price first
+        perfume_response = requests.get(f"{BASE_URL}/api/perfumes/{TEST_PERFUME_ID}")
+        if perfume_response.status_code != 200:
+            pytest.skip("Could not get perfume price")
+        price = perfume_response.json()["price"]
+        
         response = requests.post(f"{BASE_URL}/api/cart/{cart_id}/items", json={
             "perfume_id": TEST_PERFUME_ID,
-            "quantity": 1
+            "quantity": 1,
+            "price": price
         })
         # Accept 200 (success) or 400 (item already in cart)
         assert response.status_code in [200, 400]
