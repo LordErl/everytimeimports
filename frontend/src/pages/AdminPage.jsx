@@ -1636,6 +1636,8 @@ export const AdminPage = () => {
             <Route path="leads" element={<LeadsPage />} />
             <Route path="pedidos" element={<OrdersPage />} />
             <Route path="promocoes" element={<PromotionsPage />} />
+            <Route path="comentarios" element={<CommentsPage />} />
+            <Route path="campanhas" element={<CampaignsPage />} />
             <Route path="configuracoes" element={<SettingsPage />} />
           </Routes>
         </main>
