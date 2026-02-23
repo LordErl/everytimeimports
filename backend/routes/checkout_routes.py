@@ -574,6 +574,7 @@ async def cora_webhook(request: Request, db: AsyncSession = Depends(get_db)):
             
             if order:
                 if status == "paid" and order.status != "paid":
+                    old_status = order.status
                     order.status = OrderStatusEnum.paid.value
                     order.paid_at = datetime.now(timezone.utc)
                     
@@ -588,6 +589,9 @@ async def cora_webhook(request: Request, db: AsyncSession = Depends(get_db)):
                         )
                     
                     await db.commit()
+                    
+                    # Send WhatsApp/Email notifications
+                    await send_order_notification(db, order, old_status, "paid")
         
         return {"status": "received"}
     
