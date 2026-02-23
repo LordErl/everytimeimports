@@ -47,6 +47,15 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 # Create the main app
 app = FastAPI(title="Luxury Perfumes API", version="2.0.0")
 
+# Startup event to initialize data
+@app.on_event("startup")
+async def startup_event():
+    """Initialize loyalty levels on startup"""
+    async with AsyncSessionLocal() as db:
+        loyalty_service = LoyaltyService(db)
+        await loyalty_service.initialize_levels()
+        logger.info("Loyalty levels initialized")
+
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
