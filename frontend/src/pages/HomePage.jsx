@@ -20,51 +20,51 @@ const HeroSection = () => (
     </div>
     
     {/* Content Container */}
-    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20">
-      {/* Logo - Grande como solicitado */}
-      <div className="mb-4">
+    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 py-8">
+      {/* Logo - Grande ocupando ~40% da altura */}
+      <div className="mb-3">
         <img 
           src={LOGO_URL} 
           alt="IE" 
-          className="w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-[360px] lg:h-[360px]"
+          className="w-64 h-64 sm:w-72 sm:h-72 md:w-96 md:h-96 lg:w-[420px] lg:h-[420px]"
           style={{ filter: 'drop-shadow(0 25px 50px rgba(212, 175, 55, 0.4))' }}
         />
       </div>
       
-      {/* Text Content - Abaixo do logo */}
+      {/* Text Content - Compacto abaixo do logo */}
       <div className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-2">
+        <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-1">
           Coleção Exclusiva
         </p>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-white mb-3 leading-tight">
-          A Arte da<br />Perfumaria de Luxo
+        <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-2 leading-tight">
+          A Arte da Perfumaria de Luxo
         </h1>
         
-        {/* Guerlain Quote */}
-        <div className="border-l-2 border-[#d4af37] pl-4 mb-5">
-          <p className="text-white/90 italic text-base sm:text-lg mb-1">
+        {/* Guerlain Quote - Compacto */}
+        <div className="border-l-2 border-[#d4af37] pl-3 mb-4">
+          <p className="text-white/90 italic text-sm sm:text-base mb-0.5">
             "Perfume é a forma mais intensa de memória."
           </p>
-          <p className="text-[#d4af37] text-xs">
+          <p className="text-[#d4af37] text-[10px] sm:text-xs">
             – Jean Paul Guerlain
           </p>
         </div>
         
-        {/* Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        {/* Buttons - Compactos */}
+        <div className="flex flex-col sm:flex-row gap-2">
           <Button 
             asChild 
-            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-11 px-8 text-sm uppercase tracking-wider font-medium"
+            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-10 px-6 text-xs uppercase tracking-wider font-medium"
           >
             <Link to="/catalogo">Explorar Coleção</Link>
           </Button>
           <Button 
             asChild 
             variant="outline"
-            className="border-white text-white hover:bg-white/10 rounded-none h-11 px-8 text-sm uppercase tracking-wider"
+            className="border-white text-white hover:bg-white/10 rounded-none h-10 px-6 text-xs uppercase tracking-wider"
           >
             <Link to="/comparar">
-              <GitCompare className="w-4 h-4 mr-2" />
+              <GitCompare className="w-3.5 h-3.5 mr-2" />
               Comparar Fragrâncias
             </Link>
           </Button>
