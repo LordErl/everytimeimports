@@ -19,19 +19,19 @@ const HeroSection = () => (
       <div className="absolute inset-0 bg-black/60" />
     </div>
     
-    {/* Content Container */}
-    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 py-8">
-      {/* Logo - Grande ocupando ~40% da altura */}
-      <div className="mb-3">
+    {/* Content Container - Centralizado verticalmente com padding */}
+    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-12">
+      {/* Logo - Tamanho ajustado para caber com os botões */}
+      <div className="mb-2">
         <img 
           src={LOGO_URL} 
           alt="IE" 
-          className="w-64 h-64 sm:w-72 sm:h-72 md:w-96 md:h-96 lg:w-[420px] lg:h-[420px]"
+          className="w-52 h-52 sm:w-60 sm:h-60 md:w-72 md:h-72 lg:w-80 lg:h-80"
           style={{ filter: 'drop-shadow(0 25px 50px rgba(212, 175, 55, 0.4))' }}
         />
       </div>
       
-      {/* Text Content - Compacto abaixo do logo */}
+      {/* Text Content - Compacto */}
       <div className="max-w-2xl">
         <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-1">
           Coleção Exclusiva
@@ -50,7 +50,7 @@ const HeroSection = () => (
           </p>
         </div>
         
-        {/* Buttons - Compactos */}
+        {/* Buttons */}
         <div className="flex flex-col sm:flex-row gap-2">
           <Button 
             asChild 
