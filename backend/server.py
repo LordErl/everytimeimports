@@ -747,6 +747,11 @@ async def admin_login(credentials: AdminLogin, db: AsyncSession = Depends(get_db
 # Include the router in the main app
 app.include_router(api_router)
 
+# Include admin and checkout routers
+from routes import admin_router, checkout_router
+app.include_router(admin_router)
+app.include_router(checkout_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -754,3 +759,201 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ==================== CHAT ROUTES ====================
+
+@api_router.post("/chat", response_model=ChatResponse)
+async def chat_with_ai(request: ChatRequest, db: AsyncSession = Depends(get_db)):
+    """Chat with AI assistant"""
+    # Get perfumes for context
+    result = await db.execute(select(Perfume).limit(20))
+    perfumes = result.scalars().all()
+    
+    # Build context
+    perfume_list = []
+    for p in perfumes:
+        perfume_list.append(f"- {p.name} ({p.brand}): R${p.price:.2f}, {p.volume_ml}ml, {p.gender}, Estoque: {p.stock}")
+    
+    context = f"""Você é um consultor de perfumes de luxo da Imports Every Time.
+Você ajuda clientes a escolher fragrâncias perfeitas para eles.
+
+Perfumes disponíveis:
+{chr(10).join(perfume_list)}
+
+Seja elegante, sofisticado e prestativo. Responda sempre em português.
+Se o cliente perguntar sobre compra, direcione para o WhatsApp ou catálogo.
+"""
+    
+    try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            model="gemini-2.0-flash",
+            system_prompt=context
+        )
+        
+        response = await chat.send_async(request.message)
+        
+        # Save to history
+        history = ChatHistory(
+            session_id=request.session_id,
+            lead_id=request.lead_id,
+            user_message=request.message,
+            assistant_response=response
+        )
+        db.add(history)
+        await db.commit()
+        
+        return ChatResponse(response=response, session_id=request.session_id)
+    except Exception as e:
+        logger.error(f"Chat error: {e}")
+        return ChatResponse(
+            response="Desculpe, estou com dificuldades técnicas. Por favor, entre em contato pelo WhatsApp.",
+            session_id=request.session_id
+        )
+
+# ==================== COMMENT ROUTES ====================
+
+@api_router.get("/perfumes/{perfume_id}/comments")
+async def get_approved_comments(perfume_id: str, db: AsyncSession = Depends(get_db)):
+    """Get approved comments for a perfume"""
+    result = await db.execute(
+        select(Comment)
+        .where(and_(
+            Comment.perfume_id == perfume_id,
+            Comment.status == CommentStatusEnum.approved.value
+        ))
+        .order_by(Comment.created_at.desc())
+    )
+    comments = result.scalars().all()
+    
+    results = []
+    for comment in comments:
+        user_result = await db.execute(select(User).where(User.id == comment.user_id))
+        user = user_result.scalar_one_or_none()
+        
+        results.append({
+            "id": comment.id,
+            "content": comment.content,
+            "rating": comment.rating,
+            "created_at": comment.created_at,
+            "user": {
+                "name": user.name if user else "Anônimo",
+                "loyalty_level": user.loyalty_level if user else "bronze"
+            }
+        })
+    
+    return results
+
+class CommentCreate(BaseModel):
+    content: str
+    rating: Optional[int] = None
+
+@api_router.post("/perfumes/{perfume_id}/comments")
+async def create_comment(
+    perfume_id: str,
+    comment_data: CommentCreate,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Create a comment (requires authentication)"""
+    # Verify perfume exists
+    perfume_result = await db.execute(select(Perfume).where(Perfume.id == perfume_id))
+    if not perfume_result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Perfume not found")
+    
+    comment = Comment(
+        perfume_id=perfume_id,
+        user_id=user.id,
+        content=comment_data.content,
+        rating=comment_data.rating,
+        status=CommentStatusEnum.pending.value
+    )
+    db.add(comment)
+    await db.commit()
+    await db.refresh(comment)
+    
+    return {
+        "id": comment.id,
+        "status": "pending",
+        "message": "Seu comentário foi enviado e será revisado pela nossa equipe."
+    }
+
+# ==================== LOYALTY ROUTES ====================
+
+@api_router.get("/loyalty/levels")
+async def get_public_loyalty_levels(db: AsyncSession = Depends(get_db)):
+    """Get all loyalty levels (public)"""
+    result = await db.execute(
+        select(LoyaltyLevel).order_by(LoyaltyLevel.min_points)
+    )
+    levels = result.scalars().all()
+    
+    return [
+        {
+            "name": level.name,
+            "min_points": level.min_points,
+            "discount_percentage": level.discount_percentage,
+            "benefits": level.benefits,
+            "color": level.color,
+            "icon": level.icon
+        }
+        for level in levels
+    ]
+
+@api_router.get("/loyalty/my-status")
+async def get_my_loyalty_status(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get current user's loyalty status"""
+    loyalty_service = LoyaltyService(db)
+    return await loyalty_service.get_user_loyalty_summary(user)
+
+@api_router.get("/loyalty/my-transactions")
+async def get_my_transactions(
+    user: User = Depends(get_current_user),
+    limit: int = Query(default=20, le=50),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get current user's points transactions"""
+    loyalty_service = LoyaltyService(db)
+    transactions = await loyalty_service.get_user_transactions(user.id, limit)
+    
+    return [
+        {
+            "id": t.id,
+            "points": t.points,
+            "type": t.type,
+            "description": t.description,
+            "created_at": t.created_at
+        }
+        for t in transactions
+    ]
+
+# ==================== PROMOTIONS ROUTES ====================
+
+@api_router.get("/promotions/active")
+async def get_active_promotions(db: AsyncSession = Depends(get_db)):
+    """Get currently active promotions"""
+    now = datetime.now(timezone.utc)
+    result = await db.execute(
+        select(Promotion)
+        .where(and_(
+            Promotion.is_active == True,
+            Promotion.start_date <= now,
+            Promotion.end_date >= now
+        ))
+    )
+    promos = result.scalars().all()
+    
+    return [
+        {
+            "id": promo.id,
+            "name": promo.name,
+            "description": promo.description,
+            "discount_percentage": promo.discount_percentage,
+            "end_date": promo.end_date,
+            "banner_image": promo.banner_image
+        }
+        for promo in promos
+    ]
