@@ -323,7 +323,163 @@ export const ProductPage = () => {
           />
         </div>
       </div>
+
+      {/* Comments Section */}
+      <CommentsSection perfumeId={id} />
     </main>
+  );
+};
+
+// Comments Section Component
+const CommentsSection = ({ perfumeId }) => {
+  const { user } = useApp();
+  const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [newComment, setNewComment] = useState('');
+  const [rating, setRating] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const fetchComments = async () => {
+      try {
+        const res = await perfumeApi.getComments(perfumeId);
+        setComments(res.data);
+      } catch (error) {
+        console.error('Error fetching comments:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchComments();
+  }, [perfumeId]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!newComment.trim()) return;
+
+    setSubmitting(true);
+    try {
+      await perfumeApi.addComment(perfumeId, {
+        content: newComment,
+        rating: rating || null
+      });
+      setNewComment('');
+      setRating(0);
+      setSubmitted(true);
+    } catch (error) {
+      console.error('Error submitting comment:', error);
+      if (error.response?.status === 401) {
+        alert('Faça login para comentar');
+      } else {
+        alert('Erro ao enviar comentário');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const getLoyaltyBadgeColor = (level) => {
+    switch (level) {
+      case 'platinum': return 'bg-gradient-to-r from-zinc-300 to-zinc-500 text-zinc-900';
+      case 'gold': return 'bg-yellow-500 text-yellow-900';
+      case 'silver': return 'bg-zinc-400 text-white';
+      default: return 'bg-amber-700 text-white';
+    }
+  };
+
+  return (
+    <div className="bg-zinc-50 border-t border-zinc-100">
+      <div className="max-w-[1200px] mx-auto px-6 md:px-12 py-12">
+        <h2 className="text-xs uppercase tracking-[0.2em] text-zinc-400 mb-6 text-center">
+          Comentários dos Clientes
+        </h2>
+
+        {/* Comment Form */}
+        {user ? (
+          submitted ? (
+            <div className="mb-8 p-4 bg-green-50 border border-green-200 text-green-800 text-center">
+              Obrigado! Seu comentário foi enviado e será revisado pela nossa equipe.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mb-8 max-w-xl mx-auto">
+              <div className="mb-4">
+                <label className="block text-xs uppercase tracking-wider text-zinc-500 mb-2">
+                  Sua avaliação (opcional)
+                </label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      className={`p-1 transition-colors ${
+                        star <= rating ? 'text-yellow-500' : 'text-zinc-300'
+                      }`}
+                    >
+                      <Star className="w-6 h-6 fill-current" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <textarea
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="Compartilhe sua experiência com esta fragrância..."
+                className="w-full p-3 border border-zinc-200 rounded-none text-sm resize-none focus:outline-none focus:border-zinc-400"
+                rows={4}
+                required
+              />
+              <Button
+                type="submit"
+                className="mt-3 rounded-none"
+                disabled={submitting || !newComment.trim()}
+              >
+                {submitting ? 'Enviando...' : 'Enviar Comentário'}
+              </Button>
+            </form>
+          )
+        ) : (
+          <div className="mb-8 p-4 bg-zinc-100 text-center text-zinc-600 text-sm">
+            <Link to="/login" className="text-[#d4af37] hover:underline">Faça login</Link> para deixar um comentário
+          </div>
+        )}
+
+        {/* Comments List */}
+        {loading ? (
+          <div className="text-center text-zinc-500">Carregando comentários...</div>
+        ) : comments.length === 0 ? (
+          <div className="text-center text-zinc-500">
+            Seja o primeiro a comentar sobre esta fragrância!
+          </div>
+        ) : (
+          <div className="space-y-4 max-w-2xl mx-auto">
+            {comments.map((comment) => (
+              <div key={comment.id} className="bg-white p-4 border border-zinc-100">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="font-medium text-sm">{comment.user?.name || 'Cliente'}</span>
+                  {comment.user?.loyalty_level && comment.user.loyalty_level !== 'bronze' && (
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${getLoyaltyBadgeColor(comment.user.loyalty_level)}`}>
+                      {comment.user.loyalty_level}
+                    </span>
+                  )}
+                  {comment.rating && (
+                    <span className="flex items-center text-yellow-500 text-sm">
+                      <Star className="w-4 h-4 fill-current mr-1" />
+                      {comment.rating}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-zinc-600">{comment.content}</p>
+                <p className="text-xs text-zinc-400 mt-2">
+                  {new Date(comment.created_at).toLocaleDateString('pt-BR')}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 
