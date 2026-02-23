@@ -14,7 +14,7 @@ from models import (
 )
 from services import (
     MercadoPagoService, CoraService, EmailService, LoyaltyService,
-    get_order_confirmation_template
+    get_order_confirmation_template, send_order_notification
 )
 
 logger = logging.getLogger(__name__)
