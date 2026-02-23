@@ -211,10 +211,17 @@ class TestCheckoutCreate:
         response = requests.post(f"{BASE_URL}/api/cart", json={})
         cart_id = response.json()["id"]
         
-        # Add item
+        # Get perfume price first
+        perfume_response = requests.get(f"{BASE_URL}/api/perfumes/{TEST_PERFUME_ID}")
+        if perfume_response.status_code != 200:
+            pytest.skip("Could not get perfume price")
+        price = perfume_response.json()["price"]
+        
+        # Add item with price
         requests.post(f"{BASE_URL}/api/cart/{cart_id}/items", json={
             "perfume_id": TEST_PERFUME_ID,
-            "quantity": 1
+            "quantity": 1,
+            "price": price
         })
         
         # Get cart to verify
