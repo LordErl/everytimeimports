@@ -54,7 +54,7 @@ export const Navbar = () => {
             </SheetTrigger>
             <SheetContent side="left" className="w-80 bg-zinc-900 text-white border-none">
               <div className="flex flex-col items-center pt-8">
-                <img src={LOGO_URL} alt="IE" className="w-20 h-20 mb-6" />
+                <img src={LOGO_URL} alt="IE" className="w-32 h-32 mb-6" />
                 <p className="text-xs text-zinc-400 italic mb-8 text-center px-4">
                   "Perfume é a forma mais intensa de memória."
                   <br /><span className="text-zinc-500">– Jean Paul Guerlain</span>
@@ -87,7 +87,7 @@ export const Navbar = () => {
 
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3" data-testid="logo">
-            <img src={LOGO_URL} alt="IE" className="h-10 md:h-12" />
+            <img src={LOGO_URL} alt="IE" className="h-16 md:h-20" />
             <span className="hidden sm:block font-serif text-lg md:text-xl tracking-tight text-[#d4af37]">
               IMPORTSEVERYTIME
             </span>

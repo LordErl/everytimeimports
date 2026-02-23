@@ -45,7 +45,7 @@ export const Footer = () => {
           {/* Brand */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-3 mb-4">
-              <img src={LOGO_URL} alt="IE" className="w-12 h-12" />
+              <img src={LOGO_URL} alt="IE" className="w-20 h-20" />
               <span className="font-serif text-xl text-[#d4af37]">IMPORTSEVERYTIME</span>
             </div>
             <p className="text-zinc-400 text-sm leading-relaxed">

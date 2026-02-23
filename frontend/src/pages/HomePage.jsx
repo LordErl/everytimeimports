@@ -21,7 +21,7 @@ const HeroSection = () => (
     <div className="relative z-10 max-w-[1600px] mx-auto px-6 md:px-12 w-full">
       <div className="max-w-2xl">
         {/* Logo */}
-        <img src={LOGO_URL} alt="IE" className="w-20 h-20 mb-6" />
+        <img src={LOGO_URL} alt="IE" className="w-32 h-32 mb-6" />
         
         <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-4">
           Coleção Exclusiva
@@ -62,7 +62,7 @@ const FeaturedSection = ({ perfumes }) => (
   <section className="py-24 md:py-32 bg-white" data-testid="featured-section">
     <div className="max-w-[1600px] mx-auto px-6 md:px-12">
       <div className="text-center mb-16">
-        <img src={LOGO_URL} alt="IE" className="w-12 h-12 mx-auto mb-4" />
+        <img src={LOGO_URL} alt="IE" className="w-20 h-20 mx-auto mb-4" />
         <p className="text-xs uppercase tracking-[0.2em] text-[#d4af37] mb-3">
           Seleção Especial
         </p>

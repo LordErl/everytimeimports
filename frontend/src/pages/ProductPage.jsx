@@ -182,7 +182,7 @@ export const ProductPage = () => {
             <div className="space-y-6">
               {/* Brand Logo */}
               <div className="flex items-center gap-3">
-                <img src={LOGO_URL} alt="IE" className="w-8 h-8" />
+                <img src={LOGO_URL} alt="IE" className="w-14 h-14" />
                 <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">
                   {perfume.brand}
                 </p>
