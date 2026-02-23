@@ -109,6 +109,25 @@ export const adminApi = {
   getCampaigns: (params) => api.get('/admin/campaigns', { params }),
   createCampaign: (data) => api.post('/admin/campaigns', data),
   sendCampaign: (id) => api.post(`/admin/campaigns/${id}/send`),
+  
+  // Coupons
+  getCoupons: (params) => api.get('/admin/coupons', { params }),
+  createCoupon: (data) => api.post('/admin/coupons', data),
+  updateCoupon: (id, data) => api.put(`/admin/coupons/${id}`, data),
+  deleteCoupon: (id) => api.delete(`/admin/coupons/${id}`),
+  toggleCoupon: (id) => api.put(`/admin/coupons/${id}/toggle`),
+  
+  // Reports
+  getSalesReport: (params) => api.get('/admin/reports/sales', { params }),
+  getLeadsReport: (params) => api.get('/admin/reports/leads', { params }),
+  
+  // WhatsApp/WAHA
+  getWhatsAppStatus: () => api.get('/admin/whatsapp/status'),
+  testWhatsApp: (phone, message) => api.post(`/admin/whatsapp/test?phone=${phone}&message=${message}`),
+  getWhatsAppMessages: (params) => api.get('/admin/whatsapp/messages', { params }),
+  
+  // Order Tracking
+  addOrderTracking: (orderId, data) => api.post(`/admin/orders/${orderId}/tracking`, data),
 };
 
 export const checkoutApi = {
