@@ -1,0 +1,135 @@
+{
+  "design_system": {
+    "brand_identity": {
+      "name": "importseverytime.com",
+      "aesthetics": "Chanel-inspired, Minimalist Luxury, Timeless, Sensory",
+      "core_values": [
+        "Elegance",
+        "Exclusivity",
+        "Olfactory Precision",
+        "Minimalism"
+      ]
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Playfair Display, serif",
+        "body": "Montserrat, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "rules": {
+        "headings": {
+          "weight": "600",
+          "tracking": "tracking-tight",
+          "case": "uppercase"
+        },
+        "subheadings": {
+          "weight": "400",
+          "tracking": "tracking-[0.2em]",
+          "case": "uppercase",
+          "size": "text-xs md:text-sm"
+        },
+        "body": {
+          "leading": "leading-relaxed",
+          "weight": "300"
+        }
+      },
+      "installation_instruction": "Add specific Google Fonts imports to index.css: @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');"
+    },
+    "colors": {
+      "palette": {
+        "primary": "#09090b",
+        "secondary": "#f4f4f5",
+        "accent": "#d4af37",
+        "background": "#ffffff",
+        "surface": "#fafafa",
+        "text_primary": "#18181b",
+        "text_secondary": "#71717a",
+        "border": "#e4e4e7"
+      },
+      "usage": {
+        "primary_button": "bg-primary text-white hover:bg-zinc-800",
+        "secondary_button": "bg-white text-primary border border-primary hover:bg-zinc-50",
+        "accent_elements": "text-accent border-accent",
+        "hero_text": "text-white mix-blend-difference"
+      },
+      "gradients": "NONE. Use solid colors or subtle noise textures only."
+    },
+    "spacing": {
+      "container": "max-w-[1600px] mx-auto px-6 md:px-12",
+      "section_padding": "py-24 md:py-32",
+      "element_gap": "gap-8 md:gap-12"
+    },
+    "visual_enhancers": {
+      "border_radius": "rounded-none",
+      "shadows": "shadow-sm",
+      "borders": "border border-zinc-200",
+      "glassmorphism": "backdrop-blur-md bg-white/80 border-b border-white/20"
+    }
+  },
+  "components": {
+    "OlfactoryPyramid": {
+      "description": "A visual representation of fragrance notes (Top, Heart, Base).",
+      "structure": "Triangle shape or Stacked Tier layout",
+      "implementation_guide": "Use a flex-col layout. Top tier (1 item), Middle tier (2 items), Bottom tier (3 items). Connect them with thin vertical lines or place them in a triangle container.",
+      "styles": "text-center uppercase text-xs tracking-widest font-serif"
+    },
+    "AccordBar": {
+      "description": "Progress bar showing the dominance of scent accords (e.g., 'Citrus', 'Woody').",
+      "structure": "Label (left) + Progress Line (right)",
+      "styles": "h-1 bg-zinc-100 rounded-none overflow-hidden [&>div]:bg-primary"
+    },
+    "ProductCard": {
+      "style": "Minimalist. No border. Large image aspect-ratio-[3/4]. Text below image.",
+      "hover_effect": "group-hover:opacity-90 transition-opacity duration-500"
+    },
+    "Navigation": {
+      "style": "Sticky top-0 z-50. White background or transparent with scroll detection.",
+      "links": "uppercase tracking-widest text-xs font-medium hover:text-accent transition-colors"
+    }
+  },
+  "layout_strategies": {
+    "grid_system": "Use 'Bento' grids for collections. Mix varied span sizes (col-span-1 vs col-span-2).",
+    "white_space": "Aggressive. Use py-32 for section separators.",
+    "alignment": "Center-align headings for classic luxury feel. Left-align body text for readability."
+  },
+  "image_urls": {
+    "hero": {
+      "url": "https://images.pexels.com/photos/4483620/pexels-photo-4483620.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Elegant model in black and white luxury fashion",
+      "position": "Hero Section Background or Split Layout"
+    },
+    "perfume_bottle_1": {
+      "url": "https://images.pexels.com/photos/755992/pexels-photo-755992.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Minimalist luxury perfume bottle with golden liquid",
+      "position": "Featured Product"
+    },
+    "perfume_lifestyle": {
+      "url": "https://images.pexels.com/photos/14466498/pexels-photo-14466498.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Perfume on Parisian flatlay",
+      "position": "Collection Banner"
+    },
+    "placeholders": {
+      "logo": "Use text 'IMPORTSEVERYTIME' in 'Playfair Display' font if no logo provided",
+      "category_floral": "https://images.unsplash.com/photo-1496857239036-1fb13a683300?auto=format&fit=crop&q=80",
+      "category_woody": "https://images.unsplash.com/photo-1543158181-e6f9f6712055?auto=format&fit=crop&q=80"
+    }
+  },
+  "instructions_to_main_agent": {
+    "1": "Install fonts immediately by adding the @import to src/index.css.",
+    "2": "Configure tailwind.config.js to include the custom font families (Playfair Display, Montserrat).",
+    "3": "Create a reusable 'Section' component that enforces the py-24 padding rules.",
+    "4": "Build the 'OlfactoryPyramid' component in src/components/custom/OlfactoryPyramid.js",
+    "5": "Use the 'AccordBar' component for the 'Main Accords' section on the Product Page.",
+    "6": "Ensure the 'Admin Dashboard' uses a sidebar layout with 'Lucide' icons.",
+    "7": "Implement the 'Chatbot' as a floating button in the bottom-right corner (z-50).",
+    "8": "CRITICAL: Do not use gradients. Use solid colors. Luxury is flat and textured, not gradient-heavy.",
+    "9": "Authentication: Create a Login/Register page with a split layout (Image Left, Form Right)."
+  },
+  "UNIVERSAL_GUIDELINES": [
+    "Do not use generic 'Inter' font.",
+    "Avoid 'Purple' or 'Blue' as primary colors. Stick to Black/White/Gold.",
+    "Use 2x more whitespace than you think is necessary.",
+    "All interactive elements must have a defined hover state (opacity change or border color change).",
+    "Respect the 'Fragrantica' style: Data density is high, so use clear typography and spacing to organize notes."
+  ]
+}
