@@ -146,16 +146,15 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 - Nenhum pendente
 
 ### P1 (Próximo Sprint)
-- [ ] Implementar fluxo completo de checkout com Mercado Pago e Cora
+- [ ] Testar checkout em produção com Mercado Pago
+- [ ] Configurar servidor WAHA real para notificações WhatsApp
+- [ ] Configurar SMTP do Google com credenciais reais
 - [ ] Upload dos certificados do Cora para produção
-- [ ] Configurar chave da API Resend
-- [ ] Lógica do clube de fidelidade no frontend (exibição de pontos, benefícios)
-- [ ] Envio automático de notificações WAHA quando pedido mudar de status
 
 ### P2 (Futuro)
-- [ ] Configuração de servidor SMTP personalizado completa
-- [ ] Campanhas de email marketing funcionais
 - [ ] App mobile (React Native)
+- [ ] Dashboard de analytics avançado
+- [ ] Integração com mais gateways de pagamento
 
 ---
 
