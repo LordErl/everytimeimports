@@ -504,7 +504,9 @@ async def setup_first_admin(admin_data: AdminCreate):
     if existing:
         raise HTTPException(status_code=400, detail="Admin already exists. Use login.")
     
-    admin = Admin(**admin_data.model_dump(exclude={"password"}), role="super_admin")
+    admin_dict = admin_data.model_dump(exclude={"password"})
+    admin_dict["role"] = "super_admin"  # Override role for first admin
+    admin = Admin(**admin_dict)
     doc = admin.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
     doc['password_hash'] = hash_password(admin_data.password)
