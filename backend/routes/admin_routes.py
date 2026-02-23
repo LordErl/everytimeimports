@@ -316,7 +316,7 @@ async def get_all_orders(
 
 @admin_router.put("/orders/{order_id}/status")
 async def update_order_status(order_id: str, status: str, db: AsyncSession = Depends(get_db)):
-    valid_statuses = ["pending", "awaiting_payment", "paid", "shipped", "delivered", "cancelled"]
+    valid_statuses = ["pending", "awaiting_payment", "paid", "processing", "shipped", "delivered", "cancelled"]
     if status not in valid_statuses:
         raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {valid_statuses}")
     
@@ -326,6 +326,7 @@ async def update_order_status(order_id: str, status: str, db: AsyncSession = Dep
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     
+    old_status = order.status
     order.status = status
     order.updated_at = datetime.now(timezone.utc)
     
@@ -333,7 +334,12 @@ async def update_order_status(order_id: str, status: str, db: AsyncSession = Dep
         order.paid_at = datetime.now(timezone.utc)
     
     await db.commit()
-    return {"status": "updated"}
+    
+    # Send notifications on status change
+    if old_status != status:
+        await send_order_notification(db, order, old_status, status)
+    
+    return {"status": "updated", "old_status": old_status, "new_status": status}
 
 # ==================== PROMOTION MANAGEMENT ====================
 
