@@ -1172,6 +1172,7 @@ const SettingsPage = () => {
                         <Input
                           value={settings.smtp_host || ''}
                           onChange={(e) => setSettings({ ...settings, smtp_host: e.target.value })}
+                          placeholder="smtp.gmail.com"
                           className="rounded-none mt-1"
                         />
                       </div>
