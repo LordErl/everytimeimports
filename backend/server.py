@@ -362,6 +362,72 @@ async def get_perfume(perfume_id: str):
         raise HTTPException(status_code=404, detail="Perfume not found")
     return Perfume(**perfume)
 
+# ==================== RATING ROUTES ====================
+
+@api_router.get("/perfumes/{perfume_id}/ratings", response_model=PerfumeRatings)
+async def get_perfume_ratings(perfume_id: str):
+    ratings = await db.ratings.find_one({"perfume_id": perfume_id}, {"_id": 0})
+    if not ratings:
+        # Return default ratings if none exist
+        return PerfumeRatings(perfume_id=perfume_id)
+    return PerfumeRatings(**ratings)
+
+@api_router.post("/perfumes/{perfume_id}/ratings")
+async def vote_perfume(perfume_id: str, vote: RatingVote, lead_id: Optional[str] = None):
+    # Get or create ratings document
+    ratings = await db.ratings.find_one({"perfume_id": perfume_id})
+    
+    if not ratings:
+        ratings = {
+            "perfume_id": perfume_id,
+            "user_ratings": {"love": 0, "like": 0, "ok": 0, "dislike": 0, "hate": 0},
+            "when_to_use": {"winter": 0, "spring": 0, "summer": 0, "autumn": 0, "day": 0, "night": 0},
+            "average_score": 0.0,
+            "total_votes": 0
+        }
+    
+    # Update rating
+    rating_key = f"user_ratings.{vote.rating_type}"
+    await db.ratings.update_one(
+        {"perfume_id": perfume_id},
+        {
+            "$inc": {rating_key: 1, "total_votes": 1},
+        },
+        upsert=True
+    )
+    
+    # Update when to use if provided
+    if vote.when_to_use:
+        for when in vote.when_to_use:
+            await db.ratings.update_one(
+                {"perfume_id": perfume_id},
+                {"$inc": {f"when_to_use.{when}": 1}}
+            )
+    
+    # Calculate average score
+    updated = await db.ratings.find_one({"perfume_id": perfume_id}, {"_id": 0})
+    if updated:
+        ur = updated.get("user_ratings", {})
+        total = ur.get("love", 0) + ur.get("like", 0) + ur.get("ok", 0) + ur.get("dislike", 0) + ur.get("hate", 0)
+        if total > 0:
+            score = (ur.get("love", 0) * 5 + ur.get("like", 0) * 4 + ur.get("ok", 0) * 3 + 
+                    ur.get("dislike", 0) * 2 + ur.get("hate", 0) * 1) / total
+            await db.ratings.update_one(
+                {"perfume_id": perfume_id},
+                {"$set": {"average_score": round(score, 2)}}
+            )
+    
+    # Track vote if lead_id provided
+    if lead_id:
+        await db.rating_votes.insert_one({
+            "lead_id": lead_id,
+            "perfume_id": perfume_id,
+            "vote": vote.model_dump(),
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        })
+    
+    return {"status": "voted", "perfume_id": perfume_id}
+
 # ==================== LEAD ROUTES ====================
 
 @api_router.post("/leads", response_model=Lead)
