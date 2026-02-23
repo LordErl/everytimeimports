@@ -8,7 +8,7 @@ import { ArrowRight, Sparkles, GitCompare } from 'lucide-react';
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";
 
 const HeroSection = () => (
-  <section className="relative h-screen min-h-[600px] flex items-center overflow-hidden" data-testid="hero-section">
+  <section className="relative min-h-screen flex items-center overflow-hidden" data-testid="hero-section">
     {/* Background Image */}
     <div className="absolute inset-0 z-0">
       <img
@@ -19,15 +19,15 @@ const HeroSection = () => (
       <div className="absolute inset-0 bg-black/60" />
     </div>
     
-    {/* Content Container - Centralizado verticalmente com padding */}
-    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 py-16 md:py-12">
-      {/* Logo - Tamanho ajustado para caber com os botões */}
-      <div className="mb-2">
+    {/* Content Container - Centralizado verticalmente */}
+    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 py-8 md:py-10">
+      {/* Logo - Tamanho menor para garantir espaço */}
+      <div className="mb-3">
         <img 
           src={LOGO_URL} 
           alt="IE" 
-          className="w-52 h-52 sm:w-60 sm:h-60 md:w-72 md:h-72 lg:w-80 lg:h-80"
-          style={{ filter: 'drop-shadow(0 25px 50px rgba(212, 175, 55, 0.4))' }}
+          className="w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 lg:w-64 lg:h-64"
+          style={{ filter: 'drop-shadow(0 20px 40px rgba(212, 175, 55, 0.4))' }}
         />
       </div>
       
@@ -36,7 +36,7 @@ const HeroSection = () => (
         <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-1">
           Coleção Exclusiva
         </p>
-        <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-2 leading-tight">
+        <h1 className="font-serif text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white mb-2 leading-tight">
           A Arte da Perfumaria de Luxo
         </h1>
         
@@ -50,11 +50,12 @@ const HeroSection = () => (
           </p>
         </div>
         
-        {/* Buttons */}
+        {/* Buttons - Sempre visíveis */}
         <div className="flex flex-col sm:flex-row gap-2">
           <Button 
             asChild 
             className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-10 px-6 text-xs uppercase tracking-wider font-medium"
+            data-testid="explore-collection-btn"
           >
             <Link to="/catalogo">Explorar Coleção</Link>
           </Button>
@@ -62,6 +63,7 @@ const HeroSection = () => (
             asChild 
             variant="outline"
             className="border-white text-white hover:bg-white/10 rounded-none h-10 px-6 text-xs uppercase tracking-wider"
+            data-testid="compare-fragrances-btn"
           >
             <Link to="/comparar">
               <GitCompare className="w-3.5 h-3.5 mr-2" />

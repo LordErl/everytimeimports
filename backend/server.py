@@ -747,10 +747,11 @@ async def admin_login(credentials: AdminLogin, db: AsyncSession = Depends(get_db
 # Include the router in the main app
 app.include_router(api_router)
 
-# Include admin and checkout routers
-from routes import admin_router, checkout_router
+# Include admin, checkout and extra routers
+from routes import admin_router, checkout_router, extra_router
 app.include_router(admin_router)
 app.include_router(checkout_router)
+app.include_router(extra_router)
 
 app.add_middleware(
     CORSMiddleware,
