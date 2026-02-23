@@ -1500,6 +1500,425 @@ const CommentsPage = () => {
   );
 };
 
+// Coupons Management Page
+const CouponsPage = () => {
+  const [coupons, setCoupons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState(null);
+  const [newCoupon, setNewCoupon] = useState({
+    code: '',
+    description: '',
+    discount_type: 'percentage',
+    discount_value: 10,
+    min_purchase: 0,
+    max_uses: null,
+    max_uses_per_user: 1,
+    valid_until: ''
+  });
+
+  const fetchCoupons = async () => {
+    try {
+      const res = await adminApi.getCoupons();
+      setCoupons(res.data);
+    } catch (error) {
+      console.error('Error fetching coupons:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCoupons();
+  }, []);
+
+  const handleCreate = async () => {
+    try {
+      await adminApi.createCoupon({
+        ...newCoupon,
+        valid_until: newCoupon.valid_until ? new Date(newCoupon.valid_until).toISOString() : null,
+        max_uses: newCoupon.max_uses || null
+      });
+      setShowCreate(false);
+      setNewCoupon({
+        code: '',
+        description: '',
+        discount_type: 'percentage',
+        discount_value: 10,
+        min_purchase: 0,
+        max_uses: null,
+        max_uses_per_user: 1,
+        valid_until: ''
+      });
+      fetchCoupons();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Erro ao criar cupom');
+    }
+  };
+
+  const handleToggle = async (couponId) => {
+    try {
+      await adminApi.toggleCoupon(couponId);
+      fetchCoupons();
+    } catch (error) {
+      console.error('Error toggling coupon:', error);
+    }
+  };
+
+  const handleDelete = async (couponId) => {
+    if (!confirm('Tem certeza que deseja excluir este cupom?')) return;
+    try {
+      await adminApi.deleteCoupon(couponId);
+      fetchCoupons();
+    } catch (error) {
+      console.error('Error deleting coupon:', error);
+    }
+  };
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-coupons">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-serif text-2xl">Cupons de Desconto</h1>
+        <Button className="rounded-none" onClick={() => setShowCreate(true)} data-testid="create-coupon-btn">
+          <Plus className="w-4 h-4 mr-2" />
+          Novo Cupom
+        </Button>
+      </div>
+
+      {/* Create Dialog */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Criar Novo Cupom</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Código</Label>
+              <Input
+                value={newCoupon.code}
+                onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
+                placeholder="DESCONTO10"
+                className="rounded-none mt-1"
+                data-testid="coupon-code-input"
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Descrição</Label>
+              <Input
+                value={newCoupon.description}
+                onChange={(e) => setNewCoupon({ ...newCoupon, description: e.target.value })}
+                placeholder="10% de desconto"
+                className="rounded-none mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Tipo</Label>
+                <Select
+                  value={newCoupon.discount_type}
+                  onValueChange={(value) => setNewCoupon({ ...newCoupon, discount_type: value })}
+                >
+                  <SelectTrigger className="rounded-none mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="percentage">Porcentagem (%)</SelectItem>
+                    <SelectItem value="fixed">Valor Fixo (R$)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Valor</Label>
+                <Input
+                  type="number"
+                  value={newCoupon.discount_value}
+                  onChange={(e) => setNewCoupon({ ...newCoupon, discount_value: parseFloat(e.target.value) })}
+                  className="rounded-none mt-1"
+                  data-testid="coupon-value-input"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Compra Mínima</Label>
+                <Input
+                  type="number"
+                  value={newCoupon.min_purchase}
+                  onChange={(e) => setNewCoupon({ ...newCoupon, min_purchase: parseFloat(e.target.value) })}
+                  className="rounded-none mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Uso Máx/Usuário</Label>
+                <Input
+                  type="number"
+                  value={newCoupon.max_uses_per_user}
+                  onChange={(e) => setNewCoupon({ ...newCoupon, max_uses_per_user: parseInt(e.target.value) })}
+                  className="rounded-none mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Válido Até</Label>
+              <Input
+                type="datetime-local"
+                value={newCoupon.valid_until}
+                onChange={(e) => setNewCoupon({ ...newCoupon, valid_until: e.target.value })}
+                className="rounded-none mt-1"
+              />
+            </div>
+            <Button className="w-full rounded-none" onClick={handleCreate} data-testid="submit-coupon-btn">
+              Criar Cupom
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Coupons List */}
+      <Card className="rounded-none">
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Código</TableHead>
+                <TableHead>Desconto</TableHead>
+                <TableHead>Compra Mín.</TableHead>
+                <TableHead>Usos</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Validade</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {coupons.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-zinc-500">
+                    Nenhum cupom cadastrado
+                  </TableCell>
+                </TableRow>
+              ) : (
+                coupons.map((coupon) => (
+                  <TableRow key={coupon.id}>
+                    <TableCell className="font-mono font-medium">{coupon.code}</TableCell>
+                    <TableCell>
+                      {coupon.discount_type === 'percentage'
+                        ? `${coupon.discount_value}%`
+                        : `R$ ${coupon.discount_value.toFixed(2)}`}
+                    </TableCell>
+                    <TableCell>R$ {coupon.min_purchase?.toFixed(2) || '0.00'}</TableCell>
+                    <TableCell>
+                      {coupon.used_count}/{coupon.max_uses || '∞'}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`px-2 py-1 text-xs ${
+                          coupon.is_active ? 'bg-green-100 text-green-800' : 'bg-zinc-100 text-zinc-600'
+                        }`}
+                      >
+                        {coupon.is_active ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-sm text-zinc-500">
+                      {coupon.valid_until
+                        ? new Date(coupon.valid_until).toLocaleDateString('pt-BR')
+                        : 'Sem limite'}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                          onClick={() => handleToggle(coupon.id)}
+                        >
+                          {coupon.is_active ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-red-600"
+                          onClick={() => handleDelete(coupon.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// Sales Reports Page
+const ReportsPage = () => {
+  const [salesReport, setSalesReport] = useState(null);
+  const [leadsReport, setLeadsReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState('month');
+
+  const fetchReports = async () => {
+    setLoading(true);
+    try {
+      const [salesRes, leadsRes] = await Promise.all([
+        adminApi.getSalesReport({ period }),
+        adminApi.getLeadsReport({ period })
+      ]);
+      setSalesReport(salesRes.data);
+      setLeadsReport(leadsRes.data);
+    } catch (error) {
+      console.error('Error fetching reports:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReports();
+  }, [period]);
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-reports">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-serif text-2xl">Relatórios</h1>
+        <Select value={period} onValueChange={setPeriod}>
+          <SelectTrigger className="w-40 rounded-none">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="day">Hoje</SelectItem>
+            <SelectItem value="week">Última Semana</SelectItem>
+            <SelectItem value="month">Este Mês</SelectItem>
+            <SelectItem value="year">Este Ano</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Sales Summary */}
+      {salesReport && (
+        <div className="grid md:grid-cols-3 gap-4 mb-6">
+          <Card className="rounded-none">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm text-zinc-500">Total de Pedidos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold">{salesReport.summary.total_orders}</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm text-zinc-500">Receita Total</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold">
+                R$ {salesReport.summary.total_revenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm text-zinc-500">Ticket Médio</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold">
+                R$ {salesReport.summary.avg_order_value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Leads Summary */}
+      {leadsReport && (
+        <Card className="rounded-none mb-6">
+          <CardHeader>
+            <CardTitle>Leads</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-4">
+              <div>
+                <p className="text-sm text-zinc-500">Total de Leads</p>
+                <p className="text-2xl font-bold">{leadsReport.summary.total_leads}</p>
+              </div>
+              <div>
+                <p className="text-sm text-zinc-500">Inscritos na Newsletter</p>
+                <p className="text-2xl font-bold">{leadsReport.summary.subscribed}</p>
+              </div>
+              <div>
+                <p className="text-sm text-zinc-500">Taxa de Conversão</p>
+                <p className="text-2xl font-bold">{leadsReport.summary.conversion_rate}%</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Top Products */}
+      {salesReport?.top_products && salesReport.top_products.length > 0 && (
+        <Card className="rounded-none mb-6">
+          <CardHeader>
+            <CardTitle>Produtos Mais Vendidos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Produto</TableHead>
+                  <TableHead className="text-right">Qtd</TableHead>
+                  <TableHead className="text-right">Receita</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {salesReport.top_products.map((product, index) => (
+                  <TableRow key={product.id || index}>
+                    <TableCell>{product.name}</TableCell>
+                    <TableCell className="text-right">{product.quantity}</TableCell>
+                    <TableCell className="text-right">
+                      R$ {product.revenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Payment Methods */}
+      {salesReport?.by_payment_method && salesReport.by_payment_method.length > 0 && (
+        <Card className="rounded-none">
+          <CardHeader>
+            <CardTitle>Vendas por Forma de Pagamento</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {salesReport.by_payment_method.map((pm) => (
+                <div key={pm.method} className="flex justify-between items-center p-3 bg-zinc-50">
+                  <span className="capitalize">{pm.method || 'Pendente'}</span>
+                  <div className="text-right">
+                    <p className="font-medium">{pm.count} pedidos</p>
+                    <p className="text-sm text-zinc-500">
+                      R$ {pm.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
 // Email Campaigns Page
 const CampaignsPage = () => {
   const [campaigns, setCampaigns] = useState([]);
