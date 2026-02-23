@@ -807,22 +807,44 @@ const PromotionsPage = () => (
   </div>
 );
 
-// Settings Page
+// Settings Page with Payment, Email and Loyalty Settings
 const SettingsPage = () => {
   const [settings, setSettings] = useState({
-    whatsapp_number: '',
     store_name: '',
     store_email: '',
+    whatsapp_number: '',
+    mercadopago_enabled: true,
+    mercadopago_public_key: '',
+    mercadopago_access_token: '',
+    cora_enabled: false,
+    cora_client_id: '',
+    cora_cert_path: '',
+    cora_key_path: '',
+    default_payment_gateway: 'mercadopago',
+    email_provider: 'resend',
+    resend_api_key: '',
+    smtp_host: '',
+    smtp_port: 587,
+    smtp_user: '',
+    smtp_password: '',
+    smtp_use_tls: true,
+    sender_email: '',
+    sender_name: '',
+    loyalty_enabled: true,
+    points_per_real: 1,
+    points_value: 0.01
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [activeTab, setActiveTab] = useState('general');
+  const [testResult, setTestResult] = useState(null);
 
   useEffect(() => {
     const fetchSettings = async () => {
       try {
         const res = await adminApi.getSettings();
-        setSettings(res.data);
+        setSettings(prev => ({ ...prev, ...res.data }));
       } catch (error) {
         console.error('Error fetching settings:', error);
       } finally {
@@ -835,72 +857,406 @@ const SettingsPage = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setSaved(false);
     try {
       await adminApi.updateSettings(settings);
       setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      setTimeout(() => setSaved(false), 2000);
     } catch (error) {
       console.error('Error saving settings:', error);
+      alert('Erro ao salvar configurações');
     } finally {
       setSaving(false);
     }
   };
 
+  const testMercadoPago = async () => {
+    setTestResult(null);
+    try {
+      const res = await adminApi.testMercadoPago();
+      setTestResult({ type: 'mercadopago', ...res.data });
+    } catch (error) {
+      setTestResult({ type: 'mercadopago', status: 'error', message: error.message });
+    }
+  };
+
+  const testCora = async () => {
+    setTestResult(null);
+    try {
+      const res = await adminApi.testCora();
+      setTestResult({ type: 'cora', ...res.data });
+    } catch (error) {
+      setTestResult({ type: 'cora', status: 'error', message: error.message });
+    }
+  };
+
+  const testEmail = async () => {
+    const email = prompt('Digite um e-mail para teste:');
+    if (!email) return;
+    setTestResult(null);
+    try {
+      const res = await adminApi.testEmail(email);
+      setTestResult({ type: 'email', ...res.data });
+    } catch (error) {
+      setTestResult({ type: 'email', status: 'error', message: error.message });
+    }
+  };
+
   if (loading) return <div className="p-6">Carregando...</div>;
+
+  const tabs = [
+    { id: 'general', label: 'Geral' },
+    { id: 'payments', label: 'Pagamentos' },
+    { id: 'email', label: 'E-mail' },
+    { id: 'loyalty', label: 'Fidelidade' },
+  ];
 
   return (
     <div className="p-6" data-testid="admin-settings">
       <h1 className="font-serif text-2xl mb-6">Configurações</h1>
       
-      <Card className="rounded-none max-w-xl">
-        <CardHeader>
-          <CardTitle>Configurações da Loja</CardTitle>
-          <CardDescription>Informações gerais e integrações</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSave} className="space-y-4">
-            <div>
-              <Label className="text-xs uppercase tracking-wider">Nome da Loja</Label>
-              <Input
-                value={settings.store_name}
-                onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
-                className="rounded-none mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-xs uppercase tracking-wider">E-mail da Loja</Label>
-              <Input
-                type="email"
-                value={settings.store_email}
-                onChange={(e) => setSettings({ ...settings, store_email: e.target.value })}
-                className="rounded-none mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-xs uppercase tracking-wider">Número WhatsApp (com DDD)</Label>
-              <Input
-                value={settings.whatsapp_number}
-                onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
-                className="rounded-none mt-1"
-                placeholder="5563991338936"
-              />
-              <p className="text-xs text-zinc-500 mt-1">Formato: código do país + DDD + número (sem espaços ou traços)</p>
-            </div>
-            <div>
-              <Label className="text-xs uppercase tracking-wider">Webhook WAHA (opcional)</Label>
-              <Input
-                value={settings.waha_webhook_url || ''}
-                onChange={(e) => setSettings({ ...settings, waha_webhook_url: e.target.value })}
-                className="rounded-none mt-1"
-                placeholder="https://n8n.exemplo.com/webhook/..."
-              />
-            </div>
-            <Button type="submit" className="rounded-none" disabled={saving} data-testid="save-settings">
-              {saving ? 'Salvando...' : saved ? 'Salvo!' : 'Salvar Configurações'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      {/* Tabs */}
+      <div className="flex border-b border-zinc-200 mb-6 overflow-x-auto">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+              activeTab === tab.id
+                ? 'border-b-2 border-zinc-900 text-zinc-900'
+                : 'text-zinc-500 hover:text-zinc-900'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Test Result */}
+      {testResult && (
+        <div className={`mb-4 p-4 rounded-none ${
+          testResult.status === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+        }`}>
+          <p className="font-medium">{testResult.status === 'success' ? '✓ Sucesso' : '✗ Erro'}</p>
+          <p className="text-sm">{testResult.message}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSave}>
+        {/* General Tab */}
+        {activeTab === 'general' && (
+          <Card className="rounded-none max-w-xl">
+            <CardHeader>
+              <CardTitle>Informações Gerais</CardTitle>
+              <CardDescription>Dados básicos da loja</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Nome da Loja</Label>
+                <Input
+                  value={settings.store_name || ''}
+                  onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
+                  className="rounded-none mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-xs uppercase tracking-wider">E-mail da Loja</Label>
+                <Input
+                  type="email"
+                  value={settings.store_email || ''}
+                  onChange={(e) => setSettings({ ...settings, store_email: e.target.value })}
+                  className="rounded-none mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Número WhatsApp</Label>
+                <Input
+                  value={settings.whatsapp_number || ''}
+                  onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                  className="rounded-none mt-1"
+                  placeholder="5563991338936"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Payments Tab */}
+        {activeTab === 'payments' && (
+          <div className="space-y-6 max-w-2xl">
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Mercado Pago</span>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={settings.mercadopago_enabled}
+                      onChange={(e) => setSettings({ ...settings, mercadopago_enabled: e.target.checked })}
+                    />
+                    <span className="text-sm font-normal">Ativado</span>
+                  </label>
+                </CardTitle>
+                <CardDescription>PIX, Cartão de Crédito e Boleto</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label className="text-xs uppercase tracking-wider">Public Key</Label>
+                  <Input
+                    value={settings.mercadopago_public_key || ''}
+                    onChange={(e) => setSettings({ ...settings, mercadopago_public_key: e.target.value })}
+                    className="rounded-none mt-1"
+                    placeholder="APP_USR-..."
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs uppercase tracking-wider">Access Token</Label>
+                  <Input
+                    type="password"
+                    value={settings.mercadopago_access_token || ''}
+                    onChange={(e) => setSettings({ ...settings, mercadopago_access_token: e.target.value })}
+                    className="rounded-none mt-1"
+                    placeholder="APP_USR-..."
+                  />
+                </div>
+                <Button type="button" variant="outline" className="rounded-none" onClick={testMercadoPago}>
+                  Testar Conexão
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Banco Cora</span>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={settings.cora_enabled}
+                      onChange={(e) => setSettings({ ...settings, cora_enabled: e.target.checked })}
+                    />
+                    <span className="text-sm font-normal">Ativado</span>
+                  </label>
+                </CardTitle>
+                <CardDescription>Boleto Bancário</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label className="text-xs uppercase tracking-wider">Client ID</Label>
+                  <Input
+                    value={settings.cora_client_id || ''}
+                    onChange={(e) => setSettings({ ...settings, cora_client_id: e.target.value })}
+                    className="rounded-none mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs uppercase tracking-wider">Caminho do Certificado</Label>
+                  <Input
+                    value={settings.cora_cert_path || ''}
+                    onChange={(e) => setSettings({ ...settings, cora_cert_path: e.target.value })}
+                    className="rounded-none mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs uppercase tracking-wider">Caminho da Chave</Label>
+                  <Input
+                    value={settings.cora_key_path || ''}
+                    onChange={(e) => setSettings({ ...settings, cora_key_path: e.target.value })}
+                    className="rounded-none mt-1"
+                  />
+                </div>
+                <Button type="button" variant="outline" className="rounded-none" onClick={testCora}>
+                  Testar Conexão
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>Gateway Padrão</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Select
+                  value={settings.default_payment_gateway || 'mercadopago'}
+                  onValueChange={(value) => setSettings({ ...settings, default_payment_gateway: value })}
+                >
+                  <SelectTrigger className="rounded-none">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="mercadopago">Mercado Pago</SelectItem>
+                    <SelectItem value="cora">Banco Cora</SelectItem>
+                  </SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Email Tab */}
+        {activeTab === 'email' && (
+          <div className="space-y-6 max-w-2xl">
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>Provedor de E-mail</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Select
+                  value={settings.email_provider || 'resend'}
+                  onValueChange={(value) => setSettings({ ...settings, email_provider: value })}
+                >
+                  <SelectTrigger className="rounded-none">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="resend">Resend</SelectItem>
+                    <SelectItem value="smtp">SMTP Próprio</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                {settings.email_provider === 'resend' ? (
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">API Key do Resend</Label>
+                    <Input
+                      type="password"
+                      value={settings.resend_api_key || ''}
+                      onChange={(e) => setSettings({ ...settings, resend_api_key: e.target.value })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-xs uppercase tracking-wider">Host</Label>
+                        <Input
+                          value={settings.smtp_host || ''}
+                          onChange={(e) => setSettings({ ...settings, smtp_host: e.target.value })}
+                          className="rounded-none mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs uppercase tracking-wider">Porta</Label>
+                        <Input
+                          type="number"
+                          value={settings.smtp_port || 587}
+                          onChange={(e) => setSettings({ ...settings, smtp_port: parseInt(e.target.value) })}
+                          className="rounded-none mt-1"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-xs uppercase tracking-wider">Usuário</Label>
+                      <Input
+                        value={settings.smtp_user || ''}
+                        onChange={(e) => setSettings({ ...settings, smtp_user: e.target.value })}
+                        className="rounded-none mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs uppercase tracking-wider">Senha</Label>
+                      <Input
+                        type="password"
+                        value={settings.smtp_password || ''}
+                        onChange={(e) => setSettings({ ...settings, smtp_password: e.target.value })}
+                        className="rounded-none mt-1"
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div className="border-t pt-4 grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">E-mail Remetente</Label>
+                    <Input
+                      value={settings.sender_email || ''}
+                      onChange={(e) => setSettings({ ...settings, sender_email: e.target.value })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">Nome Remetente</Label>
+                    <Input
+                      value={settings.sender_name || ''}
+                      onChange={(e) => setSettings({ ...settings, sender_name: e.target.value })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                </div>
+                <Button type="button" variant="outline" className="rounded-none" onClick={testEmail}>
+                  Enviar E-mail de Teste
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Loyalty Tab */}
+        {activeTab === 'loyalty' && (
+          <div className="space-y-6 max-w-2xl">
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Clube de Fidelidade</span>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={settings.loyalty_enabled}
+                      onChange={(e) => setSettings({ ...settings, loyalty_enabled: e.target.checked })}
+                    />
+                    <span className="text-sm font-normal">Ativado</span>
+                  </label>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">Pontos por R$ gasto</Label>
+                    <Input
+                      type="number"
+                      value={settings.points_per_real || 1}
+                      onChange={(e) => setSettings({ ...settings, points_per_real: parseInt(e.target.value) })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">Valor do Ponto (R$)</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={settings.points_value || 0.01}
+                      onChange={(e) => setSettings({ ...settings, points_value: parseFloat(e.target.value) })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t pt-4 space-y-2">
+                  <h4 className="font-medium">Níveis</h4>
+                  <div className="flex items-center gap-3 p-2 bg-amber-50 border-l-4 border-amber-600">
+                    <span className="text-sm">Bronze: 0 pts • Sem desconto</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-2 bg-zinc-100 border-l-4 border-zinc-400">
+                    <span className="text-sm">Prata: 500 pts • 5% desconto</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-2 bg-yellow-50 border-l-4 border-yellow-500">
+                    <span className="text-sm">Ouro: 2.000 pts • 10% desconto</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-2 bg-zinc-50 border-l-4 border-zinc-600">
+                    <span className="text-sm">Platina: 5.000 pts • 15% desconto</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        <div className="mt-6">
+          <Button type="submit" className="rounded-none" disabled={saving} data-testid="save-settings">
+            {saving ? 'Salvando...' : saved ? '✓ Salvo!' : 'Salvar Configurações'}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 };
