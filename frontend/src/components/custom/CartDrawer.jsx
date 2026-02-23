@@ -134,6 +134,14 @@ export const CartDrawer = () => {
                 Frete calculado no checkout
               </p>
               <Button 
+                className="w-full bg-[#d4af37] hover:bg-[#c9a42f] text-zinc-900 rounded-none h-12"
+                asChild
+              >
+                <Link to="/checkout" onClick={() => setCartOpen(false)} data-testid="checkout-btn">
+                  Finalizar Compra
+                </Link>
+              </Button>
+              <Button 
                 className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-none h-12"
                 asChild
               >
