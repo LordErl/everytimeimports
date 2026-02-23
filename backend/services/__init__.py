@@ -9,6 +9,7 @@ from .waha_service import (
     get_order_delivered_whatsapp,
     get_payment_confirmed_whatsapp
 )
+from .notification_service import NotificationService, send_order_notification
 
 __all__ = [
     'MercadoPagoService',
@@ -24,5 +25,7 @@ __all__ = [
     'get_order_confirmation_whatsapp',
     'get_order_shipped_whatsapp',
     'get_order_delivered_whatsapp',
-    'get_payment_confirmed_whatsapp'
+    'get_payment_confirmed_whatsapp',
+    'NotificationService',
+    'send_order_notification'
 ]
