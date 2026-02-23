@@ -844,13 +844,19 @@ const SettingsPage = () => {
     sender_name: '',
     loyalty_enabled: true,
     points_per_real: 1,
-    points_value: 0.01
+    points_value: 0.01,
+    waha_enabled: false,
+    waha_api_url: 'http://localhost:3000',
+    waha_session_name: 'default',
+    waha_api_key: '',
+    whatsapp_notifications_enabled: true
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
   const [testResult, setTestResult] = useState(null);
+  const [wahaStatus, setWahaStatus] = useState(null);
 
   useEffect(() => {
     const fetchSettings = async () => {
