@@ -101,6 +101,14 @@ function App() {
                   </PublicLayout>
                 }
               />
+              <Route
+                path="/perfil"
+                element={
+                  <PublicLayout>
+                    <ProfilePage />
+                  </PublicLayout>
+                }
+              />
               <Route path="/login" element={<LoginPage />} />
             </Routes>
           </BrowserRouter>
