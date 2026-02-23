@@ -2,6 +2,13 @@ from .mercadopago_service import MercadoPagoService
 from .cora_service import CoraService, get_cora_service
 from .email_service import EmailService, get_order_confirmation_template, get_welcome_template, get_campaign_template
 from .loyalty_service import LoyaltyService, DEFAULT_LOYALTY_LEVELS
+from .waha_service import (
+    WAHAService, 
+    get_order_confirmation_whatsapp, 
+    get_order_shipped_whatsapp,
+    get_order_delivered_whatsapp,
+    get_payment_confirmed_whatsapp
+)
 
 __all__ = [
     'MercadoPagoService',
@@ -12,5 +19,10 @@ __all__ = [
     'get_welcome_template',
     'get_campaign_template',
     'LoyaltyService',
-    'DEFAULT_LOYALTY_LEVELS'
+    'DEFAULT_LOYALTY_LEVELS',
+    'WAHAService',
+    'get_order_confirmation_whatsapp',
+    'get_order_shipped_whatsapp',
+    'get_order_delivered_whatsapp',
+    'get_payment_confirmed_whatsapp'
 ]
