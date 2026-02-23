@@ -6,6 +6,8 @@ import { useApp } from '../../context/AppContext';
 import { leadApi } from '../../lib/api';
 import { Instagram, Facebook, MessageCircle } from 'lucide-react';
 
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";
+
 export const Footer = () => {
   const { lead, settings } = useApp();
   const [email, setEmail] = useState('');
@@ -28,11 +30,24 @@ export const Footer = () => {
 
   return (
     <footer className="bg-zinc-900 text-white" data-testid="footer">
+      {/* Quote Banner */}
+      <div className="border-b border-zinc-800 py-8">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-12 text-center">
+          <p className="text-lg italic text-zinc-300 mb-1">
+            "Perfume é a forma mais intensa de memória."
+          </p>
+          <p className="text-sm text-[#d4af37]">– Jean Paul Guerlain</p>
+        </div>
+      </div>
+      
       <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-16 md:py-24">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           {/* Brand */}
           <div className="md:col-span-1">
-            <h3 className="font-serif text-2xl mb-4">IMPORTSEVERYTIME</h3>
+            <div className="flex items-center gap-3 mb-4">
+              <img src={LOGO_URL} alt="IE" className="w-12 h-12" />
+              <span className="font-serif text-xl text-[#d4af37]">IMPORTSEVERYTIME</span>
+            </div>
             <p className="text-zinc-400 text-sm leading-relaxed">
               Perfumes de luxo importados com a melhor curadoria para você.
             </p>
