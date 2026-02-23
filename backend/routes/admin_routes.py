@@ -645,13 +645,24 @@ async def get_admin_settings(db: AsyncSession = Depends(get_db)):
         "email_provider": settings.email_provider,
         "resend_configured": bool(settings.resend_api_key),
         "smtp_configured": bool(settings.smtp_host and settings.smtp_user),
+        "smtp_host": settings.smtp_host,
+        "smtp_port": settings.smtp_port,
+        "smtp_user": settings.smtp_user,
+        "smtp_use_tls": settings.smtp_use_tls,
         "sender_email": settings.sender_email,
         "sender_name": settings.sender_name,
         
         # Loyalty
         "loyalty_enabled": settings.loyalty_enabled,
         "points_per_real": settings.points_per_real,
-        "points_value": settings.points_value
+        "points_value": settings.points_value,
+        
+        # WAHA/WhatsApp
+        "waha_enabled": settings.waha_enabled,
+        "waha_api_url": settings.waha_api_url,
+        "waha_session_name": settings.waha_session_name,
+        "waha_configured": bool(settings.waha_api_url),
+        "whatsapp_notifications_enabled": settings.whatsapp_notifications_enabled if hasattr(settings, 'whatsapp_notifications_enabled') else True
     }
 
 @admin_router.put("/settings")
