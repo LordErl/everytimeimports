@@ -1,0 +1,94 @@
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+export const API_BASE = `${BACKEND_URL}/api`;
+
+const api = axios.create({
+  baseURL: API_BASE,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Add auth token to requests
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// API functions
+export const perfumeApi = {
+  getAll: (params) => api.get('/perfumes', { params }),
+  getById: (id) => api.get(`/perfumes/${id}`),
+  getFeatured: () => api.get('/perfumes', { params: { is_featured: true } }),
+  getPromotions: () => api.get('/perfumes', { params: { is_promotion: true } }),
+};
+
+export const leadApi = {
+  create: (data) => api.post('/leads', data),
+  trackView: (leadId, perfumeId) => api.post(`/leads/${leadId}/view-product?perfume_id=${perfumeId}`),
+  subscribe: (leadId, email) => api.post(`/leads/${leadId}/subscribe?email=${email}`),
+};
+
+export const cartApi = {
+  create: (leadId, userId) => api.post('/cart', { lead_id: leadId, user_id: userId }),
+  get: (cartId) => api.get(`/cart/${cartId}`),
+  addItem: (cartId, item) => api.post(`/cart/${cartId}/items`, item),
+  removeItem: (cartId, perfumeId) => api.delete(`/cart/${cartId}/items/${perfumeId}`),
+};
+
+export const authApi = {
+  register: (data) => api.post('/auth/register', data),
+  login: (data) => api.post('/auth/login', data),
+  me: () => api.get('/auth/me'),
+};
+
+export const adminAuthApi = {
+  login: (data) => api.post('/admin/auth/login', data),
+  setup: (data) => api.post('/admin/auth/setup', data),
+};
+
+export const adminApi = {
+  // Perfumes
+  createPerfume: (data) => api.post('/admin/perfumes', data),
+  updatePerfume: (id, data) => api.put(`/admin/perfumes/${id}`, data),
+  deletePerfume: (id) => api.delete(`/admin/perfumes/${id}`),
+  
+  // Leads
+  getLeads: (params) => api.get('/admin/leads', { params }),
+  getLeadStats: () => api.get('/admin/leads/stats'),
+  
+  // Promotions
+  getPromotions: () => api.get('/admin/promotions'),
+  createPromotion: (data) => api.post('/admin/promotions', data),
+  updatePromotion: (id, data) => api.put(`/admin/promotions/${id}`, data),
+  deletePromotion: (id) => api.delete(`/admin/promotions/${id}`),
+  
+  // Orders
+  getOrders: (params) => api.get('/admin/orders', { params }),
+  updateOrderStatus: (id, status) => api.put(`/admin/orders/${id}/status?status=${status}`),
+  
+  // Settings
+  getSettings: () => api.get('/settings'),
+  updateSettings: (data) => api.put('/admin/settings', data),
+  
+  // Dashboard
+  getStats: () => api.get('/admin/dashboard/stats'),
+};
+
+export const chatApi = {
+  send: (message, sessionId, leadId) => api.post('/chat', { message, session_id: sessionId, lead_id: leadId }),
+};
+
+export const settingsApi = {
+  get: () => api.get('/settings'),
+};
+
+export const promotionApi = {
+  getActive: () => api.get('/promotions/active'),
+};
+
+export default api;
