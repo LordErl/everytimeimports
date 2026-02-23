@@ -141,8 +141,8 @@ class LuxuryFragranceAPITester:
             self.created_items['leads'].append(lead_id)
             print(f"   Created lead: {lead_id}")
             
-            # Subscribe to newsletter
-            success, _ = self.run_test("Subscribe Newsletter", "POST", f"leads/{lead_id}/subscribe", 200, "test@example.com")
+            # Subscribe to newsletter (email as query parameter)
+            success, _ = self.run_test("Subscribe Newsletter", "POST", f"leads/{lead_id}/subscribe?email=test@example.com", 200)
             self.log_test("Subscribe Newsletter", success)
             
             # Track product view (need a perfume ID)
