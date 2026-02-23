@@ -241,7 +241,7 @@ class TestOrderStatusUpdate:
             "password": ADMIN_PASSWORD
         })
         if response.status_code == 200:
-            return response.json()["access_token"]
+            return response.json()["token"]  # API returns 'token', not 'access_token'
         pytest.skip("Admin login failed")
     
     def test_get_admin_orders(self, admin_token):
