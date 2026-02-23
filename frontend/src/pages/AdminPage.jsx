@@ -920,6 +920,27 @@ const SettingsPage = () => {
     }
   };
 
+  const checkWahaStatus = async () => {
+    try {
+      const res = await adminApi.getWhatsAppStatus();
+      setWahaStatus(res.data);
+    } catch (error) {
+      setWahaStatus({ enabled: false, status: 'error', error: error.message });
+    }
+  };
+
+  const testWhatsApp = async () => {
+    const phone = prompt('Digite um número de telefone para teste (com DDD):');
+    if (!phone) return;
+    setTestResult(null);
+    try {
+      const res = await adminApi.testWhatsApp(phone, 'Teste de integração WhatsApp - Imports Every Time');
+      setTestResult({ type: 'whatsapp', status: 'success', message: 'Mensagem enviada com sucesso!' });
+    } catch (error) {
+      setTestResult({ type: 'whatsapp', status: 'error', message: error.response?.data?.detail || error.message });
+    }
+  };
+
   if (loading) return <div className="p-6">Carregando...</div>;
 
   const tabs = [
