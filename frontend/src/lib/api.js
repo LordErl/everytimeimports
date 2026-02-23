@@ -157,4 +157,12 @@ export const promotionApi = {
   getActive: () => api.get('/promotions/active'),
 };
 
+export const couponApi = {
+  validate: (data) => api.post('/coupons/validate', data),
+};
+
+export const orderTrackingApi = {
+  track: (orderId) => api.get(`/orders/${orderId}/track`),
+};
+
 export default api;
