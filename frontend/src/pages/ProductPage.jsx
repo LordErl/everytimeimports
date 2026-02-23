@@ -18,6 +18,7 @@ export const ProductPage = () => {
   const [ratings, setRatings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [quote] = useState(() => getRandomQuote(true));
 
   useEffect(() => {
     const fetchData = async () => {
@@ -286,9 +287,9 @@ export const ProductPage = () => {
               {/* Quote */}
               <div className="bg-zinc-50 p-4 border-l-2 border-[#d4af37]">
                 <p className="text-sm italic text-zinc-600">
-                  "Perfume é a forma mais intensa de memória."
+                  "{quote.quote}"
                 </p>
-                <p className="text-xs text-zinc-400 mt-1">– Jean Paul Guerlain</p>
+                <p className="text-xs text-zinc-400 mt-1">– {quote.author}</p>
               </div>
             </div>
           </div>
