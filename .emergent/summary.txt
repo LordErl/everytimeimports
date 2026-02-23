@@ -1,178 +1,157 @@
 <analysis>**original_problem_statement:**
-O usuário solicitou a criação de uma nova página para o site , dedicada à venda de perfumes de luxo. A página deve ter uma estética inspirada na  e buscar informações de fragrâncias (como notas olfativas) em sites como .
+O usuário solicitou a criação de um site de perfumes de luxo () com inspiração na . O escopo inicial incluía um painel de administração, um assistente de IA, geração de leads e autenticação. O projeto evoluiu significativamente, passando por uma migração de banco de dados do MongoDB para o Supabase (PostgreSQL) e adicionando requisitos complexos como gateways de pagamento (Mercado Pago, Cora), um clube de fidelidade, campanhas de email marketing, moderação de comentários, um sistema de cupons, relatórios de vendas, integração com WhatsApp (WAHA) e uma página de acompanhamento de pedidos para o cliente.
 
 **PRODUCT REQUIREMENTS:**
-1.  **Admin Panel:** Gerenciamento completo de promoções, estoques, produtos em destaque, clubes de compra, carrinhos de clientes, leads e campanhas de marketing.
-2.  **Lead Generation:** Registrar todos os visitantes do site como leads.
-3.  **AI Assistant:** Um chatbot de atendimento integrado ao estoque e ao WhatsApp do vendedor.
-4.  **Authentication:** Autenticação de administrador via JWT.
-5.  **Payments:** Preparar a aplicação para futuras integrações com os gateways de pagamento Mercado Pago e Banco Cora.
-6.  **WhatsApp Integration:** O número do vendedor () deve ser um parâmetro editável pelo administrador. A integração, por enquanto, é um link direto.
-7.  **AI Model:** Utilizar o Gemini 3 Flash.
-8.  **UI/UX:**
-    *   Exibir um logo e a frase Perfume é a forma mais intensa de memória. – Jean Paul Guerlain. Posteriormente, foi solicitado que esta frase apareça apenas na página principal, e outras frases de famosos sobre perfumes sejam usadas nas demais páginas.
-    *   Recriar a ficha de produtos com atenção especial às notas olfativas (acordes coloridos no estilo Fragrantica) e um sistema de avaliação de usuários.
-    *   O logo da marca deve ser ampliado significativamente na página principal e ter fundo transparente.
-9.  **Feature - Comparador de Fragrâncias:** Adicionar uma funcionalidade que permita aos usuários selecionar 2-3 perfumes e comparar suas notas, acordes e avaliações lado a lado.
+1.  **Migração de Banco de Dados:** Migrar toda a aplicação de MongoDB para Supabase (PostgreSQL). (CONCLUÍDO)
+2.  **Painel de Administração Moderno:** Gerenciar produtos, leads, promoções, cupons, campanhas de marketing, e moderar comentários.
+3.  **Configurações Avançadas:** Permitir que o administrador configure chaves de API para Mercado Pago, Banco Cora, serviço de e-mail (Resend/SMTP) e o endereço do serviço WAHA.
+4.  **Sistema de Pagamentos:** Integrar o checkout com Mercado Pago (gateway padrão) e Banco Cora (para geração de boletos).
+5.  **Clube de Compras:** Sistema de fidelidade com níveis, pontuação por compra e descontos exclusivos.
+6.  **Campanhas de E-mail:** Ferramenta para criar e enviar campanhas de marketing por e-mail, utilizando Resend ou um SMTP customizado.
+7.  **Sistema de Comentários:** Permitir que clientes comentem nos produtos, com moderação pelo administrador.
+8.  **Cupons de Desconto:** Funcionalidade para criar e gerenciar cupons de desconto.
+9.  **Relatórios de Vendas:** Uma seção no painel de administração para visualizar relatórios de vendas.
+10. **Acompanhamento de Pedido:** Uma página para o cliente rastrear o status do seu pedido.
+11. **Integração WhatsApp (WAHA):** Integração completa para notificações, com o endereço do serviço WAHA configurável pelo admin.
+12. **UI/UX:** Layout da página inicial com logo grande e texto bem enquadrado, sem cortar elementos em 100% de zoom.
 
 **User's preferred language**: O idioma principal do usuário é o **português**. O próximo agente DEVE se comunicar exclusivamente em português.
 
 **what currently exists?**
-Foi desenvolvida uma aplicação full-stack (FastAPI + React + MongoDB) funcional. O backend possui endpoints CRUD para perfumes, leads e um sistema de login para administradores. O frontend inclui uma homepage, catálogo, página de detalhes do produto e um painel de administração básico. As funcionalidades principais implementadas são: um chatbot com IA (Gemini) integrado ao estoque, captura automática de leads, um sistema de avaliação de perfumes detalhado na página do produto (com acordes coloridos, pirâmide olfativa e votação dos usuários) e a estrutura inicial para um comparador de produtos. O design segue uma estética de luxo com tema escuro.
+Uma aplicação full-stack (FastAPI + React) que foi completamente migrada de MongoDB para Supabase (PostgreSQL). O backend foi reestruturado em uma arquitetura modular (rotas, serviços, modelos). O painel de administração é extenso e funcional, com dashboard e páginas de configuração para pagamentos, e-mails, fidelidade, além de seções para moderação de comentários e campanhas de marketing. A seção de comentários foi adicionada à página de produtos. A estrutura backend para cupons, relatórios e integração WAHA foi iniciada.
 
 **Last working item**:
-    - Last item agent was working: O agente estava processando uma nova imagem de logo fornecida pelo usuário. A tarefa era remover o fundo branco da imagem para torná-la transparente e, em seguida, aplicá-la na aplicação, ajustando seu tamanho conforme as múltiplas solicitações do usuário para aumentá-lo.
+    - Last item agent was working: O agente estava trabalhando em duas frentes simultaneamente:
+        1.  **Frontend (UI Fix):** Corrigindo um problema de layout na página inicial (), onde os botões de ação estavam sendo cortados em 100% de zoom, conforme feedback do usuário com imagem.
+        2.  **Backend (New Features):** Construindo a estrutura para novas funcionalidades: sistema de cupons, relatórios de vendas e integração com WAHA. O agente já havia criado os modelos no banco de dados e estava criando os arquivos de rotas.
     - Status: IN PROGRESS
     - Agent Testing Done: N
-    - Which testing method agent to use? screenshot tool (para verificar a atualização visual do logo em todas as páginas relevantes: , , , ).
+    - Which testing method agent to use?  para validar a correção do layout na . Para as novas funcionalidades de backend, usar  para testar os endpoints assim que estiverem prontos.
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Finalizar a atualização do logo da marca. (P0 - HIGHEST)
-  - Issue 2: Implementar a diversificação de citações sobre perfumes nas páginas. (P1)
-  - Issue 3: A página de comparação de produtos () está incompleta. (P2)
+  - Issue 1: Os botões de ação na seção Hero da página inicial estão cortados na visualização em 100% de zoom. (P0 - HIGHEST)
   
   Issues Detail:
   - Issue 1: 
-     - Attempted fixes: O agente iniciou o processamento da imagem para remover o fundo branco usando a ferramenta  no final da sessão anterior, mas não concluiu a tarefa.
-     - Next debug checklist:
-        1. Verificar o resultado da ferramenta  para obter a imagem transparente.
-        2. Substituir o arquivo de logo existente (ex: ) pela nova versão transparente.
-        3. Atualizar o CSS para o logo na  para refletir o tamanho  maior solicitado, ajustando as classes Tailwind (a última tentativa foi ).
-        4. Verificar se o novo logo transparente é exibido corretamente e sem distorção na , ,  e .
-     - Why fix this issue and what will be achieved with the fix? Atender a uma solicitação direta do usuário para melhorar a identidade visual e o profissionalismo do site, removendo artefatos visuais (fundo branco) do logo.
+     - Attempted fixes: O layout já foi ajustado várias vezes para acertar o tamanho do logo. A última ação do agente foi reconhecer o novo problema e se preparar para reduzir o tamanho do logo e/ou o espaçamento vertical.
+     - Next debug checklist: 
+        1. Editar o arquivo .
+        2. No , ajustar as classes do Tailwind CSS para reduzir ligeiramente o tamanho do logo (ex: ) ou o espaçamento vertical entre os elementos (, , ).
+        3. O objetivo é garantir que o contêiner principal ( com ) caiba inteiramente na viewport de um monitor padrão (ex: 1920x1080) sem causar overflow.
+        4. Tirar um  para confirmar que o logo, o texto e os botões estão totalmente visíveis sem a necessidade de rolagem.
+     - Why fix this issue and what will be achieved with the fix? É um bug crítico de UI que impede o usuário de ver e clicar nos principais botões de call-to-action do site, prejudicando a conversão.
      - Status: IN PROGRESS
-     - Is recurring issue? Y (o usuário pediu para aumentar o tamanho várias vezes).
-     - Should Test frontend/backend/both after fix? frontend
-     - Blocked on other issue: None
-
-  - Issue 2: 
-     - Attempted fixes: Nenhum. O agente reconheceu a solicitação, mas não iniciou a implementação.
-     - Next debug checklist:
-        1. Criar um array ou um pequeno módulo utilitário em  com uma lista de citações de famosos sobre perfumes.
-        2. Modificar os componentes ,  e  para buscar uma citação aleatória deste utilitário.
-        3. Garantir que a  continue exibindo exclusivamente a citação de Jean Paul Guerlain.
-     - Why fix this issue and what will be achieved with the fix? Atender a um requisito do usuário para adicionar variedade e elegância ao conteúdo textual do site.
-     - Status: NOT STARTED
-     - Is recurring issue? N
-     - Should Test frontend/backend/both after fix? frontend
-     - Blocked on other issue: None
-
-  - Issue 3:
-     - Attempted fixes: A estrutura foi criada (, , ), mas a UI da página de comparação não foi preenchida com os dados detalhados.
-     - Next debug checklist:
-        1. Editar .
-        2. Utilizar o  hook para obter os produtos selecionados.
-        3. Mapear os produtos e, para cada um, renderizar seus detalhes (imagem, nome, preço, pirâmide olfativa, acordes coloridos, avaliações) em colunas lado a lado para permitir uma comparação visual clara.
-        4. Estilizar a página para que seja legível e esteticamente agradável.
-     - Why fix this issue and what will be achieved with the fix? Completar a funcionalidade de Comparador de Fragrâncias, que é um requisito importante do usuário e agrega valor à experiência de compra.
-     - Status: IN PROGRESS
-     - Is recurring issue? N
+     - Is recurring issue? Y (o layout da homepage é um ponto de ajuste recorrente).
      - Should Test frontend/backend/both after fix? frontend
      - Blocked on other issue: None
 
 **In progress Task List**:
-- Task 1:  Finalizar a implementação do novo logo transparente e redimensionado.
-  - Where to resume: O agente deve pegar o resultado da ferramenta  e substituir o arquivo de imagem no diretório . Em seguida, ajustar o CSS na  e outros componentes.
-  - What will be achieved with this? A identidade visual do site será atualizada conforme a solicitação explícita do usuário, melhorando a estética da página principal.
-  - Status: IN PROGRESS
-  - Should Test frontend/backend/both after fix? frontend
-  - Blocked on something: None
+  - Task 1: Concluir o desenvolvimento do backend para as novas funcionalidades. (P0 - HIGHEST)
+     - Where to resume: O agente criou os modelos (, ) e o arquivo de rotas . O próximo passo é implementar a lógica dentro deste arquivo para os endpoints de CRUD de cupons, rastreamento de pedidos e relatórios de vendas, e depois registrar este novo router no .
+     - What will be achieved with this? O backend terá as APIs necessárias para que o frontend possa construir as interfaces de gerenciamento de cupons, página de rastreamento de pedidos e dashboard de relatórios.
+     - Status: IN PROGRESS
+     - Should Test frontend/backend/both after fix? backend
+     - Blocked on something: None
 
 **Upcoming and Future Tasks**
     Upcoming Tasks:
-    - P1: Implementar o sistema de citações diversificadas em todas as páginas, exceto a .
-    - P2: Finalizar a UI da página de comparação de produtos para exibir detalhes lado a lado.
-    - P3: Iniciar a implementação do painel de administração para gerenciar promoções e campanhas.
+    - P0: Implementar os componentes de frontend para as funcionalidades recém-criadas no backend:
+        - Página para o cliente **rastrear o pedido**.
+        - Seção no painel de admin para **gerenciar cupons** (criar/editar/listar).
+        - Seção no painel de admin para visualizar **relatórios de vendas**.
+        - Campo de configuração no painel de admin para o **endereço do serviço WAHA**.
+    - P1: Implementar o fluxo de **checkout completo**, integrando com Mercado Pago e a geração de boletos do Cora.
+    - P2: Implementar a lógica do **clube de fidelidade** (pontuação, níveis, descontos) no frontend.
 
     Future Tasks:
-    - P1: Integração completa com os gateways de pagamento Mercado Pago e Banco Cora.
-    - P2: Desenvolver as seções do painel de administração para gerenciamento de clubes de compra e visualização de carrinhos de clientes.
-    - P3: Evoluir a integração com o WhatsApp para utilizar webhooks (cenário com  e ).
+    - P1: Utilizar a integração com **WAHA** para enviar notificações de status de pedido via WhatsApp.
+    - P2: Desenvolver a funcionalidade que permite ao admin configurar e usar um **servidor SMTP próprio** como alternativa ao Resend.
+    - P3: Finalizar a página de **campanhas de e-mail**, integrando-a com o serviço de envio.
 
 **Completed work in this session**
-- **Foundation:** Estrutura completa da aplicação full-stack (FastAPI, React, MongoDB).
-- **Backend:**
-  - Servidor FastAPI com endpoints para produtos, leads, admin (setup/login) e avaliações ().
-  - Modelos de dados para perfumes, leads, avaliações, etc.
-  - Endpoint de chatbot com IA (Gemini) que consulta o estoque de produtos ().
-- **Frontend:**
-  - Criação das páginas principais: , , , .
-  - Componentes reutilizáveis: , , , .
-  - Implementação completa da página de produto, incluindo pirâmide olfativa, acordes coloridos e um sistema de avaliação detalhado ().
-  - Painel de administração funcional com login e dashboard de estatísticas ().
-  - Estrutura inicial para o comparador de produtos (, ).
-  - Integração da identidade visual (logo e citação) em vários componentes.
+- **Migração de Banco de Dados:** Aplicação totalmente migrada de MongoDB para **Supabase (PostgreSQL)**, incluindo novos modelos SQLAlchemy, configuração com Alembic e um script de migração de dados.
+- **Refatoração do Backend:** O monolítico  foi reestruturado para uma arquitetura modular com diretórios ,  e .
+- **Expansão Massiva do Painel de Admin:**
+  - Criada uma nova página de configurações com abas para: Pagamentos (Mercado Pago, Cora), E-mail (Resend, SMTP), e Fidelidade.
+  - Implementadas páginas para **Moderação de Comentários** e para **Campanhas de E-mail**.
+- **Novas Funcionalidades de Frontend:**
+  - Adicionada uma seção de **Comentários de Clientes** na página do produto.
+- **UI/UX:**
+  - Concluída a implementação de **citações diversificadas** nas páginas.
+  - Layout da página inicial ajustado iterativamente para otimizar a visualização do logo e do texto.
+
+**Known issue recurrence from previous fork**
+  - O layout da seção Hero da página inicial tem sido um ponto de ajuste recorrente. O equilíbrio entre um logo grande e a visibilidade de todos os elementos na tela tem exigido múltiplas iterações.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Backend:** FastAPI
-- **Frontend:** React
-- **Database:** MongoDB
-- **Styling:** Tailwind CSS
-- **UI Components:** Shadcn/UI
-- **Authentication:** JWT (JSON Web Tokens)
-- **AI:** Google Gemini API
-- **API Communication:** Axios with interceptors
+- **Backend:** FastAPI, PostgreSQL (via Supabase), SQLAlchemy, Alembic.
+- **Frontend:** React, Vite, Tailwind CSS, Shadcn/UI.
+- **Database:** Supabase (PostgreSQL).
+- **Authentication:** JWT.
+- **Integrações:** Mercado Pago, Banco Cora, Resend, WAHA (planejadas/em andamento).
 
 **key DB schema**
-- **perfumes**: 
-- **leads**: 
-- **ratings**:  (rating_type: 'love', 'like', etc.; occasion: 'day', 'night', etc.)
-- **admins**: 
+- **Product:** 
+- **Comment:** 
+- **Settings:**  (Armazena todas as configurações do admin)
+- **Coupon:**  (Novo)
+- **Order:**  (Necessário para rastreamento)
+- **WhatsappMessageLog:**  (Novo)
+
+**changes in tech stack**
+- **Database:** Migração completa de MongoDB para **Supabase (PostgreSQL)**.
 
 **All files of reference**
-- : Contém toda a lógica do backend, incluindo modelos, rotas da API, e a integração com o Gemini.
-- : Página principal, local da principal customização do logo.
-- : Página de detalhes do produto, com os componentes de avaliação e acordes.
-- : Página a ser finalizada para a funcionalidade de comparação.
-- : Gerencia o estado dos produtos a serem comparados.
-- : Define o cliente Axios e o interceptor de autenticação crucial para o painel de administração.
-- : O novo arquivo de logo que está sendo trabalhado.
-- : Documento com o registro dos requisitos e do progresso.
+- : Arquivo que precisa da correção de layout urgente.
+- : Arquivo onde a lógica para cupons e rastreamento está sendo adicionada.
+- : Contém todos os modelos do banco de dados, incluindo os recém-adicionados.
+- : Componente central para todas as configurações do admin.
+- : Documento de requisitos do produto.
 
 **Critical Info for New Agent**
-- O usuário está muito focado nos detalhes visuais. Preste atenção especial às solicitações sobre o logo, cores e layout.
-- A autenticação do admin () é separada do token de usuário (). O interceptor em  foi corrigido para lidar com ambos, mas qualquer nova chamada de API para o admin deve ser verificada.
-- O fluxo de trabalho do usuário é iterativo. Ele fornece feedback e solicita alterações após ver o resultado. Esteja preparado para fazer ajustes finos na UI.
-- Sempre responda em português.
+- **Prioridade Dupla:** A tarefa mais urgente é corrigir o layout da página inicial para que os botões não fiquem cortados. Em paralelo, a construção do backend para cupons, rastreamento e relatórios deve continuar, pois é um pré-requisito para as próximas etapas do frontend.
+- **UI é Sensível:** O usuário é muito atento aos detalhes visuais. Sempre valide as alterações de UI com a  e esteja preparado para fazer ajustes finos.
+- **Credenciais:** Todas as credenciais necessárias (Supabase, Mercado Pago, Cora) já foram fornecidas e estão no . Não as solicite novamente.
+- **Estrutura do Backend:** Siga a nova estrutura modular do backend. Adicione novos endpoints aos arquivos apropriados em .
 
 **documents and test reports created in this job**
 - 
+- Arquivos de migração em .
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **user:** Adicionar um comparador de fragrâncias, usar citações diferentes nas páginas internas e aumentar o ícone 5x na página principal.
-2.  **agent:** Confirmou que implementará as mudanças.
-3.  **agent:** (Inicia a implementação do comparador).
-4.  **agent:** (Cria a página de comparação).
-5.  **agent:** (Cria a barra flutuante de comparação).
-6.  **agent:** (Atualiza o cartão do produto).
-7.  **agent:** (Atualiza o App.js com a nova rota).
-8.  **agent:** (Atualiza a HomePage com o ícone maior).
-9.  **user:** Aumente o ícone principal mais 6x.
-10. **user:** Mude o arquivo do logo para um novo (fornecido), pois o antigo tem uma área vazia. Peça para aplicar transparência no fundo branco.
+1.  **user:** Solicita a migração para Supabase e um grande conjunto de novas funcionalidades.
+2.  **agent:** Confirma o entendimento.
+3.  **user:** Fornece mais detalhes sobre as integrações e funcionalidades.
+4.  **agent:** Confirma e inicia a análise para a implementação.
+5.  **user:** Fornece as credenciais do Supabase, Mercado Pago e Cora.
+6.  **agent:** Pede a senha do Supabase.
+7.  **user:** Fornece a senha.
+8.  **user:** Fornece as connection strings corretas do Supabase para a região .
+9.  **user:** prossiga (Proceed).
+10. **user:** a pagina inicial melhorou muito, faça so um pequeno ajuste de zoom, para garantir que os botoes não sejam cortados. (A página inicial melhorou muito, apenas faça um pequeno ajuste de zoom para garantir que os botões não sejam cortados.) - **PENDENTE**.
 
 **Project Health Check:**
-- **Working:** A maior parte da aplicação está funcional e foi validada com o . O fluxo principal (visualizar produtos, ver detalhes, interagir com chatbot) está operacional.
-- **Broken:** Nenhuma funcionalidade principal está quebrada.
-- **Mocked:**
-    - A página de comparação de produtos é um esqueleto.
-    - As integrações de pagamento (Mercado Pago, Banco Cora) não foram iniciadas.
-    - O painel de administração carece de funcionalidades avançadas solicitadas (gerenciamento de promoções, campanhas, etc.).
+- **Working:** A aplicação principal está funcional sobre o novo banco de dados PostgreSQL. O painel de admin está robusto e a maioria das funcionalidades de visualização está operante.
+- **Broken:** O layout da página inicial está quebrado em 100% de zoom, escondendo os botões de ação principais.
+- **Mocked:** O checkout não está conectado a um gateway de pagamento. O clube de fidelidade e as campanhas de e-mail existem como configuração no admin, mas sem lógica funcional no frontend. As funcionalidades de cupom, rastreamento e relatórios estão em fase inicial de construção no backend, sem interface no frontend.
 
 **3rd Party Integrations**
-- **Google Gemini 3 Flash:** Integrado e funcional para o chatbot de IA. Requer uma chave de API do usuário a ser configurada no .
-- **WhatsApp:** Integração simples via link direto.
-- **Mercado Pago / Banco Cora:** Planejado, mas não implementado.
+- **Supabase (PostgreSQL):** Totalmente integrada.
+- **Google Gemini 3 Flash:** Integrado e funcional no chatbot.
+- **Mercado Pago:** Credenciais configuradas. Implementação do checkout pendente.
+- **Banco Cora:** Credenciais configuradas. Implementação da geração de boletos pendente.
+- **Resend:** Configurado como serviço de e-mail. Implementação pendente.
+- **WAHA (WhatsApp):** Configuração no backend em andamento.
 
 **Testing status**
-  - Testing agent used after significant changes: YES
-  - Troubleshoot agent used after agent stuck in loop: NO
+  - Testing agent used after significant changes: Sim (antes da migração para o Supabase).
+  - Troubleshoot agent used after agent stuck in loop: Não.
   - Test files created: []
-  - Known regressions: None.
+  - Known regressions: Problema de layout na página inicial.
 
 **What agent forgot to execute**
-- A solicitação do usuário para diversificar as frases em diferentes páginas foi reconhecida, mas não foi implementada. O agente focou no comparador e nas mudanças do logo.
-- A implementação da página de comparação foi deixada incompleta, contendo apenas a estrutura básica sem a exibição detalhada dos dados comparativos.</analysis>
+- O agente foi interrompido pela solicitação de correção de layout enquanto estava no meio da implementação do backend para cupons, rastreamento e relatórios. Esta tarefa de backend precisa ser retomada e concluída.</analysis>
