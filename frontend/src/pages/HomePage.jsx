@@ -5,6 +5,8 @@ import { ProductCard } from '../components/custom/ProductCard';
 import { perfumeApi, promotionApi } from '../lib/api';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";
+
 const HeroSection = () => (
   <section className="relative h-screen min-h-[600px] flex items-center" data-testid="hero-section">
     <div className="absolute inset-0 z-0">
@@ -13,24 +15,33 @@ const HeroSection = () => (
         alt="Luxury perfume"
         className="w-full h-full object-cover"
       />
-      <div className="absolute inset-0 bg-black/40" />
+      <div className="absolute inset-0 bg-black/50" />
     </div>
     
     <div className="relative z-10 max-w-[1600px] mx-auto px-6 md:px-12 w-full">
       <div className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.3em] text-white/80 mb-4">
+        {/* Logo */}
+        <img src={LOGO_URL} alt="IE" className="w-20 h-20 mb-6" />
+        
+        <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-4">
           Coleção Exclusiva
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white mb-6 leading-tight">
           A Arte da<br />Perfumaria de Luxo
         </h1>
-        <p className="text-white/80 text-lg mb-8 leading-relaxed">
-          Descubra fragrâncias exclusivas que contam histórias e despertam emoções.
+        
+        {/* Guerlain Quote */}
+        <p className="text-white/90 italic text-lg mb-2">
+          "Perfume é a forma mais intensa de memória."
         </p>
+        <p className="text-white/60 text-sm mb-8">
+          – Jean Paul Guerlain
+        </p>
+        
         <div className="flex flex-col sm:flex-row gap-4">
           <Button 
             asChild 
-            className="bg-white text-zinc-900 hover:bg-zinc-100 rounded-none h-12 px-8 text-sm uppercase tracking-wider"
+            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-12 px-8 text-sm uppercase tracking-wider"
           >
             <Link to="/catalogo">Explorar Coleção</Link>
           </Button>
@@ -51,6 +62,7 @@ const FeaturedSection = ({ perfumes }) => (
   <section className="py-24 md:py-32 bg-white" data-testid="featured-section">
     <div className="max-w-[1600px] mx-auto px-6 md:px-12">
       <div className="text-center mb-16">
+        <img src={LOGO_URL} alt="IE" className="w-12 h-12 mx-auto mb-4" />
         <p className="text-xs uppercase tracking-[0.2em] text-[#d4af37] mb-3">
           Seleção Especial
         </p>
