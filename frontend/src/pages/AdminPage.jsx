@@ -948,6 +948,7 @@ const SettingsPage = () => {
     { id: 'payments', label: 'Pagamentos' },
     { id: 'email', label: 'E-mail' },
     { id: 'loyalty', label: 'Fidelidade' },
+    { id: 'whatsapp', label: 'WhatsApp' },
   ];
 
   return (
