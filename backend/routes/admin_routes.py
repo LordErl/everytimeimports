@@ -256,7 +256,7 @@ async def get_all_leads(
 async def get_lead_stats(db: AsyncSession = Depends(get_db)):
     total = await db.scalar(select(func.count(Lead.id)))
     subscribed = await db.scalar(
-        select(func.count(Lead.id)).where(Lead.subscribed_newsletter == True)
+        select(func.count(Lead.id)).where(Lead.subscribed_newsletter.is_(True))
     )
     
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
