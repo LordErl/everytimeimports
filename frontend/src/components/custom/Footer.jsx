@@ -13,6 +13,7 @@ export const Footer = () => {
   const { lead, settings } = useApp();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const quote = useMemo(() => getRandomQuote(true), []);
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -35,9 +36,9 @@ export const Footer = () => {
       <div className="border-b border-zinc-800 py-8">
         <div className="max-w-[1600px] mx-auto px-6 md:px-12 text-center">
           <p className="text-lg italic text-zinc-300 mb-1">
-            "Perfume é a forma mais intensa de memória."
+            "{quote.quote}"
           </p>
-          <p className="text-sm text-[#d4af37]">– Jean Paul Guerlain</p>
+          <p className="text-sm text-[#d4af37]">– {quote.author}</p>
         </div>
       </div>
       
