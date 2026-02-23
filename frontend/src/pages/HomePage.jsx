@@ -8,7 +8,7 @@ import { ArrowRight, Sparkles, GitCompare } from 'lucide-react';
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";
 
 const HeroSection = () => (
-  <section className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden" data-testid="hero-section">
+  <section className="relative h-screen min-h-[600px] flex items-center overflow-hidden" data-testid="hero-section">
     {/* Background Image */}
     <div className="absolute inset-0 z-0">
       <img
@@ -19,33 +19,33 @@ const HeroSection = () => (
       <div className="absolute inset-0 bg-black/60" />
     </div>
     
-    {/* Content Container - Centered */}
-    <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 md:px-12 flex flex-col items-start">
-      {/* Logo - Tamanho controlado para caber na tela */}
-      <div className="mb-6">
+    {/* Content Container */}
+    <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20">
+      {/* Logo - Grande como solicitado */}
+      <div className="mb-4">
         <img 
           src={LOGO_URL} 
           alt="IE" 
-          className="w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72"
+          className="w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-[360px] lg:h-[360px]"
           style={{ filter: 'drop-shadow(0 25px 50px rgba(212, 175, 55, 0.4))' }}
         />
       </div>
       
-      {/* Text Content - Below logo */}
+      {/* Text Content - Abaixo do logo */}
       <div className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-3">
+        <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-2">
           Coleção Exclusiva
         </p>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white mb-4 leading-tight">
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-white mb-3 leading-tight">
           A Arte da<br />Perfumaria de Luxo
         </h1>
         
         {/* Guerlain Quote */}
-        <div className="border-l-2 border-[#d4af37] pl-4 mb-6">
-          <p className="text-white/90 italic text-base sm:text-lg md:text-xl mb-1">
+        <div className="border-l-2 border-[#d4af37] pl-4 mb-5">
+          <p className="text-white/90 italic text-base sm:text-lg mb-1">
             "Perfume é a forma mais intensa de memória."
           </p>
-          <p className="text-[#d4af37] text-xs sm:text-sm">
+          <p className="text-[#d4af37] text-xs">
             – Jean Paul Guerlain
           </p>
         </div>
@@ -54,14 +54,14 @@ const HeroSection = () => (
         <div className="flex flex-col sm:flex-row gap-3">
           <Button 
             asChild 
-            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-12 px-8 text-sm uppercase tracking-wider font-medium"
+            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-11 px-8 text-sm uppercase tracking-wider font-medium"
           >
             <Link to="/catalogo">Explorar Coleção</Link>
           </Button>
           <Button 
             asChild 
             variant="outline"
-            className="border-white text-white hover:bg-white/10 rounded-none h-12 px-8 text-sm uppercase tracking-wider"
+            className="border-white text-white hover:bg-white/10 rounded-none h-11 px-8 text-sm uppercase tracking-wider"
           >
             <Link to="/comparar">
               <GitCompare className="w-4 h-4 mr-2" />
