@@ -232,3 +232,32 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 14. `email_logs` - Logs de envio
 15. `settings` - Configurações globais
 16. `chat_history` - Histórico do chatbot
+17. `coupons` - Cupons de desconto (NOVO)
+18. `coupon_usages` - Uso de cupons (NOVO)
+19. `whatsapp_messages` - Log de mensagens WhatsApp (NOVO)
+20. `order_trackings` - Histórico de rastreamento (NOVO)
+
+---
+
+## Novas APIs Implementadas
+
+### Cupons
+- `POST /api/coupons/validate` - Validar cupom (público)
+- `GET /api/admin/coupons` - Listar cupons
+- `POST /api/admin/coupons` - Criar cupom
+- `PUT /api/admin/coupons/{id}` - Atualizar cupom
+- `DELETE /api/admin/coupons/{id}` - Deletar cupom
+- `PUT /api/admin/coupons/{id}/toggle` - Ativar/desativar cupom
+
+### Relatórios
+- `GET /api/admin/reports/sales` - Relatório de vendas
+- `GET /api/admin/reports/leads` - Relatório de leads
+
+### Rastreamento de Pedidos
+- `GET /api/orders/{id}/track` - Rastrear pedido (público)
+- `POST /api/admin/orders/{id}/tracking` - Adicionar update de rastreamento
+
+### WhatsApp/WAHA
+- `GET /api/admin/whatsapp/status` - Status da conexão WAHA
+- `POST /api/admin/whatsapp/test` - Enviar mensagem de teste
+- `GET /api/admin/whatsapp/messages` - Histórico de mensagens
