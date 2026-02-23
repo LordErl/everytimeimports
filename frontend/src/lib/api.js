@@ -12,7 +12,13 @@ const api = axios.create({
 
 // Add auth token to requests
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  // Check for admin token first (for admin routes)
+  const adminToken = localStorage.getItem('admin_token');
+  const userToken = localStorage.getItem('token');
+  
+  // Use admin token for admin routes, otherwise user token
+  const token = config.url.includes('/admin') ? adminToken : (adminToken || userToken);
+  
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
