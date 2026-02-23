@@ -955,3 +955,7 @@ async def get_active_promotions(db: AsyncSession = Depends(get_db)):
         }
         for promo in promos
     ]
+
+
+# Include the router in the main app - must be at end to include all routes
+app.include_router(api_router)
