@@ -3,81 +3,59 @@
 ## Problema Original
 Criar uma nova página para importseverytime.com destinada à venda de perfumes de luxo, inspirada na estética da Chanel e elementos de fragrâncias do Fragrantica.
 
-## Última Atualização: 23/02/2026 - 21:55
+## Última Atualização: 23/02/2026 - 22:30
 
 ---
 
-## ✅ O QUE FOI IMPLEMENTADO NESTA SESSÃO
+## ✅ O QUE FOI IMPLEMENTADO (SESSÃO ATUAL)
 
-### 1. Correção de Layout da HomePage (P0)
-- ✅ Ajustado tamanho do logo e espaçamento na seção Hero
-- ✅ Botões "Explorar Coleção" e "Comparar Fragrâncias" agora visíveis em 100% de zoom
-- ✅ Testado em viewport 1920x1080
+### 1. Checkout Completo com Mercado Pago e Cora
+- ✅ Página `/checkout` com wizard de 3 etapas (Revisão → Entrega → Pagamento)
+- ✅ Revisão do carrinho com imagens, quantidades e preços
+- ✅ Campo de cupom de desconto integrado
+- ✅ Formulário de entrega com busca automática de CEP (ViaCEP)
+- ✅ Seleção de gateway (Mercado Pago, Cora)
+- ✅ Métodos de pagamento: PIX, Cartão de Crédito, Boleto
+- ✅ QR Code PIX na confirmação
+- ✅ Pontos de fidelidade calculados e exibidos
+- ✅ Integração completa com carrinho existente
 
-### 2. Sistema de Cupons de Desconto (Completo)
-- ✅ Modelo `Coupon` e `CouponUsage` no banco de dados
-- ✅ API de validação de cupons (`/api/coupons/validate`)
-- ✅ CRUD de cupons no admin (`/api/admin/coupons`)
-- ✅ Página de gerenciamento de cupons no painel admin
-- ✅ Suporte a desconto em porcentagem ou valor fixo
-- ✅ Controle de uso máximo, validade e compra mínima
+### 2. Notificações Automáticas WAHA (WhatsApp)
+- ✅ `NotificationService` para envio automático
+- ✅ Notificações em TODAS as mudanças de status:
+  - Pagamento Confirmado (paid)
+  - Em Preparação (processing)
+  - Enviado (shipped)
+  - Entregue (delivered)
+  - Cancelado (cancelled)
+- ✅ Templates personalizados para cada status
+- ✅ Log de mensagens no banco de dados
+- ✅ Integração com endpoint de atualização de status do admin
 
-### 3. Relatórios de Vendas e Leads
-- ✅ API de relatórios de vendas (`/api/admin/reports/sales`)
-- ✅ API de relatórios de leads (`/api/admin/reports/leads`)
-- ✅ Página de relatórios no painel admin
-- ✅ Métricas: Total de Pedidos, Receita Total, Ticket Médio
-- ✅ Produtos mais vendidos, vendas por forma de pagamento
-- ✅ Filtro por período (dia, semana, mês, ano)
+### 3. Exibição de Pontos de Fidelidade no Frontend
+- ✅ Página `/perfil` do cliente com:
+  - Card de Nível (Bronze/Prata/Ouro/Platina)
+  - Card de Pontos com valor equivalente em R$
+  - Card de Total em Compras
+  - Barra de progresso para próximo nível
+  - Benefícios de cada nível
+  - Histórico de transações de pontos
+- ✅ Níveis inicializados automaticamente no startup
+- ✅ API `/api/loyalty/levels` funcionando
 
-### 4. Integração WhatsApp/WAHA
-- ✅ Modelo `WhatsAppMessage` para log de mensagens
-- ✅ `WAHAService` para envio de mensagens
-- ✅ Templates de mensagem para notificações de pedido
-- ✅ Aba "WhatsApp" nas configurações do admin
-- ✅ Campos: URL da API, Nome da Sessão, API Key
-- ✅ Botões "Verificar Status" e "Enviar Teste"
-- ✅ API para status e teste (`/api/admin/whatsapp/status`, `/test`)
+### 4. Campanhas de Email com SMTP do Google
+- ✅ Aba "E-mail" nas configurações do admin com:
+  - Seleção de provedor (Resend ou SMTP)
+  - Campos: Host (smtp.gmail.com), Porta (587), Usuário, Senha
+  - E-mail e Nome do Remetente
+  - Botão "Enviar E-mail de Teste"
+- ✅ `EmailService` com suporte a SMTP personalizado
+- ✅ Templates HTML para campanhas
 
-### 5. Página de Rastreamento de Pedidos
-- ✅ Modelo `OrderTracking` para histórico de rastreamento
-- ✅ API pública de rastreamento (`/api/orders/{id}/track`)
-- ✅ API admin para adicionar updates (`/api/admin/orders/{id}/tracking`)
-- ✅ Página `/rastrear` para o cliente
-- ✅ Barra de progresso visual do status
-- ✅ Histórico de movimentação com localização
-
-### 6. Registro de Rotas no Backend
-- ✅ `extra_router` criado em `routes/extra_routes.py`
-- ✅ Exportação adicionada em `routes/__init__.py`
-- ✅ Router registrado no `server.py`
-- ✅ Migração Alembic aplicada para novas tabelas
-
-### 2. Sistema de Pagamentos
-- ✅ **Mercado Pago**: PIX, Cartão de Crédito, Boleto
-- ✅ **Banco Cora**: Boleto Bancário
-- ✅ Gateway padrão configurável
-- ✅ Painel de configuração no admin
-- ✅ Webhooks para atualização de status
-
-### 3. Sistema de Checkout Completo
-- ✅ Cálculo de totais com descontos
-- ✅ Integração com fidelidade (desconto por nível)
-- ✅ Uso de pontos como desconto
-- ✅ Geração de QR Code PIX
-- ✅ Geração de Boleto (MP e Cora)
-- ✅ Webhook de confirmação de pagamento
-
-### 4. Clube de Fidelidade
-- ✅ 4 níveis: Bronze, Prata (5%), Ouro (10%), Platina (15%)
-- ✅ Sistema de pontos por compra
-- ✅ Multiplicador de pontos por nível
-- ✅ Desconto automático no checkout
-- ✅ Histórico de transações de pontos
-
-### 5. Sistema de Email Marketing
-- ✅ Integração com Resend
-- ✅ Opção de SMTP próprio
+### 5. Correções e Melhorias
+- ✅ Bug fix: Rotas de fidelidade movidas para o final do server.py
+- ✅ Inicialização automática dos níveis de fidelidade no startup
+- ✅ Botão "Finalizar Compra" no carrinho leva para /checkout
 - ✅ Campanhas de email
 - ✅ Envio em massa para newsletter/clientes
 - ✅ Templates de email (confirmação, boas-vindas, campanhas)
