@@ -535,6 +535,9 @@ async def mercadopago_webhook(request: Request, db: AsyncSession = Depends(get_d
                                         "payment_method": order.payment_method
                                     })
                                 )
+                            
+                            # Send WhatsApp/Email notifications
+                            await send_order_notification(db, order, "awaiting_payment", "paid")
                         
                         elif status == "rejected":
                             order.status = OrderStatusEnum.cancelled.value
