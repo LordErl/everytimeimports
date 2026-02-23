@@ -320,11 +320,12 @@ class TestLoyaltyEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert isinstance(data, list)
+        # Loyalty levels may be empty if not initialized
         print(f"Loyalty levels: {len(data)} levels found")
         
-        # Should have bronze, silver, gold, platinum
-        level_names = [l.get("name", "") for l in data]
-        print(f"Available levels: {level_names}")
+        if data:
+            level_names = [l.get("name", "") for l in data]
+            print(f"Available levels: {level_names}")
 
 
 class TestPerfumeDetails:
