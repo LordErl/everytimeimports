@@ -13,7 +13,8 @@ from models import (
 )
 from services import (
     MercadoPagoService, CoraService, EmailService, LoyaltyService,
-    get_order_confirmation_template, get_campaign_template
+    get_order_confirmation_template, get_campaign_template,
+    send_order_notification
 )
 
 admin_router = APIRouter(prefix="/api/admin", tags=["admin"])
