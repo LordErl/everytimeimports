@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { useApp } from '../../context/AppContext';
 import { leadApi } from '../../lib/api';
+import { getRandomQuote } from '../../lib/quotes';
 import { Instagram, Facebook, MessageCircle } from 'lucide-react';
 
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { perfumeApi, leadApi } from '../lib/api';
 import { useApp } from '../context/AppContext';
+import { getRandomQuote } from '../lib/quotes';
 import { OlfactoryPyramid } from '../components/custom/OlfactoryPyramid';
 import { AccordsList } from '../components/custom/AccordBar';
 import { UserRatings } from '../components/custom/UserRatings';
