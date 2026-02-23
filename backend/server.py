@@ -60,6 +60,35 @@ class OlfactoryPyramid(BaseModel):
 class Accord(BaseModel):
     name: str
     percentage: int  # 0-100
+    color: Optional[str] = None  # hex color for display
+
+# Rating Models
+class UserRating(BaseModel):
+    love: int = 0
+    like: int = 0
+    ok: int = 0
+    dislike: int = 0
+    hate: int = 0
+
+class WhenToUse(BaseModel):
+    winter: int = 0
+    spring: int = 0
+    summer: int = 0
+    autumn: int = 0
+    day: int = 0
+    night: int = 0
+
+class PerfumeRatings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    perfume_id: str
+    user_ratings: UserRating = Field(default_factory=UserRating)
+    when_to_use: WhenToUse = Field(default_factory=WhenToUse)
+    average_score: float = 0.0
+    total_votes: int = 0
+
+class RatingVote(BaseModel):
+    rating_type: str  # love, like, ok, dislike, hate
+    when_to_use: Optional[List[str]] = None  # winter, spring, summer, autumn, day, night
 
 # Perfume Models
 class PerfumeBase(BaseModel):
