@@ -1268,6 +1268,307 @@ const SettingsPage = () => {
   );
 };
 
+// Comments Moderation Page
+const CommentsPage = () => {
+  const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('pending');
+
+  const fetchComments = async () => {
+    try {
+      const res = await adminApi.getComments({ status: filter });
+      setComments(res.data);
+    } catch (error) {
+      console.error('Error fetching comments:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchComments();
+  }, [filter]);
+
+  const handleApprove = async (id) => {
+    try {
+      await adminApi.approveComment(id);
+      fetchComments();
+    } catch (error) {
+      console.error('Error approving comment:', error);
+    }
+  };
+
+  const handleReject = async (id) => {
+    const reason = prompt('Motivo da rejeição (opcional):');
+    try {
+      await adminApi.rejectComment(id, reason);
+      fetchComments();
+    } catch (error) {
+      console.error('Error rejecting comment:', error);
+    }
+  };
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-comments">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-serif text-2xl">Moderação de Comentários</h1>
+        <Select value={filter} onValueChange={setFilter}>
+          <SelectTrigger className="w-40 rounded-none">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="pending">Pendentes</SelectItem>
+            <SelectItem value="approved">Aprovados</SelectItem>
+            <SelectItem value="rejected">Rejeitados</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {comments.length === 0 ? (
+        <Card className="rounded-none">
+          <CardContent className="p-8 text-center text-zinc-500">
+            Nenhum comentário {filter === 'pending' ? 'pendente' : filter === 'approved' ? 'aprovado' : 'rejeitado'}
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {comments.map((comment) => (
+            <Card key={comment.id} className="rounded-none">
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="font-medium">{comment.user?.name || 'Anônimo'}</span>
+                      <span className="text-xs text-zinc-500">{comment.user?.email}</span>
+                    </div>
+                    <p className="text-sm text-zinc-600 mb-2">{comment.content}</p>
+                    <div className="flex items-center gap-4 text-xs text-zinc-500">
+                      <span>Produto: {comment.perfume?.name || 'N/A'}</span>
+                      {comment.rating && <span>Nota: {comment.rating}/5</span>}
+                      <span>{new Date(comment.created_at).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                  </div>
+                  {filter === 'pending' && (
+                    <div className="flex gap-2 ml-4">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-none text-green-600 hover:bg-green-50"
+                        onClick={() => handleApprove(comment.id)}
+                      >
+                        <Check className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-none text-red-600 hover:bg-red-50"
+                        onClick={() => handleReject(comment.id)}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Email Campaigns Page
+const CampaignsPage = () => {
+  const [campaigns, setCampaigns] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [newCampaign, setNewCampaign] = useState({
+    name: '',
+    subject: '',
+    html_content: '',
+    target_audience: 'all'
+  });
+  const [sending, setSending] = useState(null);
+
+  const fetchCampaigns = async () => {
+    try {
+      const res = await adminApi.getCampaigns();
+      setCampaigns(res.data);
+    } catch (error) {
+      console.error('Error fetching campaigns:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCampaigns();
+  }, []);
+
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    try {
+      await adminApi.createCampaign(newCampaign);
+      setShowCreate(false);
+      setNewCampaign({ name: '', subject: '', html_content: '', target_audience: 'all' });
+      fetchCampaigns();
+    } catch (error) {
+      console.error('Error creating campaign:', error);
+      alert('Erro ao criar campanha');
+    }
+  };
+
+  const handleSend = async (id) => {
+    if (!window.confirm('Deseja realmente enviar esta campanha?')) return;
+    
+    setSending(id);
+    try {
+      const res = await adminApi.sendCampaign(id);
+      alert(`Campanha enviada! ${res.data.total_sent} emails enviados.`);
+      fetchCampaigns();
+    } catch (error) {
+      console.error('Error sending campaign:', error);
+      alert(error.response?.data?.detail || 'Erro ao enviar campanha');
+    } finally {
+      setSending(null);
+    }
+  };
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-campaigns">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-serif text-2xl">Campanhas de Email</h1>
+        <Button className="rounded-none" onClick={() => setShowCreate(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Nova Campanha
+        </Button>
+      </div>
+
+      {/* Create Campaign Dialog */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Nova Campanha</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-4">
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Nome da Campanha</Label>
+              <Input
+                value={newCampaign.name}
+                onChange={(e) => setNewCampaign({ ...newCampaign, name: e.target.value })}
+                className="rounded-none mt-1"
+                required
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Assunto do Email</Label>
+              <Input
+                value={newCampaign.subject}
+                onChange={(e) => setNewCampaign({ ...newCampaign, subject: e.target.value })}
+                className="rounded-none mt-1"
+                required
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Público Alvo</Label>
+              <Select
+                value={newCampaign.target_audience}
+                onValueChange={(value) => setNewCampaign({ ...newCampaign, target_audience: value })}
+              >
+                <SelectTrigger className="rounded-none mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos (Newsletter + Clientes)</SelectItem>
+                  <SelectItem value="newsletter">Apenas Newsletter</SelectItem>
+                  <SelectItem value="customers">Apenas Clientes</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Conteúdo HTML</Label>
+              <Textarea
+                value={newCampaign.html_content}
+                onChange={(e) => setNewCampaign({ ...newCampaign, html_content: e.target.value })}
+                className="rounded-none mt-1 min-h-[200px] font-mono text-sm"
+                placeholder="<h1>Título</h1><p>Conteúdo do email...</p>"
+                required
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" className="rounded-none">Criar Campanha</Button>
+              <Button type="button" variant="outline" className="rounded-none" onClick={() => setShowCreate(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Campaigns List */}
+      {campaigns.length === 0 ? (
+        <Card className="rounded-none">
+          <CardContent className="p-8 text-center text-zinc-500">
+            Nenhuma campanha criada ainda
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {campaigns.map((campaign) => (
+            <Card key={campaign.id} className="rounded-none">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-medium">{campaign.name}</h3>
+                    <p className="text-sm text-zinc-500">{campaign.subject}</p>
+                    <div className="flex items-center gap-4 mt-2 text-xs text-zinc-500">
+                      <span className={`px-2 py-1 rounded-none ${
+                        campaign.status === 'sent' ? 'bg-green-100 text-green-800' :
+                        campaign.status === 'draft' ? 'bg-zinc-100 text-zinc-800' :
+                        'bg-yellow-100 text-yellow-800'
+                      }`}>
+                        {campaign.status === 'sent' ? 'Enviada' : campaign.status === 'draft' ? 'Rascunho' : 'Agendada'}
+                      </span>
+                      {campaign.status === 'sent' && (
+                        <>
+                          <span>Enviados: {campaign.total_sent}</span>
+                          <span>Abertos: {campaign.total_opened}</span>
+                        </>
+                      )}
+                      <span>{new Date(campaign.created_at).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                  </div>
+                  {campaign.status === 'draft' && (
+                    <Button
+                      className="rounded-none"
+                      onClick={() => handleSend(campaign.id)}
+                      disabled={sending === campaign.id}
+                    >
+                      {sending === campaign.id ? (
+                        'Enviando...'
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4 mr-2" />
+                          Enviar
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // Main Admin Page Component
 export const AdminPage = () => {
   const [admin, setAdmin] = useState(null);
