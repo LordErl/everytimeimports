@@ -1291,6 +1291,93 @@ const SettingsPage = () => {
           </div>
         )}
 
+        {/* WhatsApp Tab */}
+        {activeTab === 'whatsapp' && (
+          <div className="space-y-6 max-w-2xl">
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Integração WAHA (WhatsApp)</span>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={settings.waha_enabled}
+                      onChange={(e) => setSettings({ ...settings, waha_enabled: e.target.checked })}
+                    />
+                    <span className="text-sm font-normal">Ativado</span>
+                  </label>
+                </CardTitle>
+                <CardDescription>
+                  Configure a integração com WAHA para enviar notificações via WhatsApp.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label className="text-xs uppercase tracking-wider">URL da API WAHA</Label>
+                  <Input
+                    value={settings.waha_api_url || ''}
+                    onChange={(e) => setSettings({ ...settings, waha_api_url: e.target.value })}
+                    placeholder="http://seu-servidor-waha:3000"
+                    className="rounded-none mt-1"
+                  />
+                  <p className="text-xs text-zinc-500 mt-1">
+                    Endereço do servidor WAHA (ex: http://localhost:3000)
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">Nome da Sessão</Label>
+                    <Input
+                      value={settings.waha_session_name || 'default'}
+                      onChange={(e) => setSettings({ ...settings, waha_session_name: e.target.value })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs uppercase tracking-wider">API Key (opcional)</Label>
+                    <Input
+                      type="password"
+                      value={settings.waha_api_key || ''}
+                      onChange={(e) => setSettings({ ...settings, waha_api_key: e.target.value })}
+                      className="rounded-none mt-1"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={settings.whatsapp_notifications_enabled}
+                      onChange={(e) => setSettings({ ...settings, whatsapp_notifications_enabled: e.target.checked })}
+                    />
+                    <span className="text-sm">Enviar notificações automáticas de pedido</span>
+                  </label>
+                </div>
+                <div className="flex gap-2 pt-4 border-t">
+                  <Button type="button" variant="outline" className="rounded-none" onClick={checkWahaStatus}>
+                    Verificar Status
+                  </Button>
+                  <Button type="button" variant="outline" className="rounded-none" onClick={testWhatsApp}>
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Enviar Teste
+                  </Button>
+                </div>
+                {wahaStatus && (
+                  <div className={`p-3 rounded-none text-sm ${
+                    wahaStatus.connected ? 'bg-green-50 text-green-800' : 'bg-yellow-50 text-yellow-800'
+                  }`}>
+                    <p className="font-medium">
+                      {wahaStatus.connected ? '✓ Conectado' : '⚠ Não conectado'}
+                    </p>
+                    <p>Status: {wahaStatus.status}</p>
+                    {wahaStatus.error && <p className="text-red-600">{wahaStatus.error}</p>}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         <div className="mt-6">
           <Button type="submit" className="rounded-none" disabled={saving} data-testid="save-settings">
             {saving ? 'Salvando...' : saved ? '✓ Salvo!' : 'Salvar Configurações'}
