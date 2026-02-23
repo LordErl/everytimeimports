@@ -3,7 +3,7 @@ import json
 
 def test_rating_system():
     """Test the new rating system features"""
-    base_url = "https://luxury-fragrances-6.preview.emergentagent.com"
+    base_url = "https://fragrance-hub-290.preview.emergentagent.com"
     perfume_id = "d37e800d-cece-46e3-ac74-95cf813f9394"  # Sample perfume ID
     
     print("🔍 Testing Rating System Features...")
