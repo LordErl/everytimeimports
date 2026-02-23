@@ -33,6 +33,8 @@ export const perfumeApi = {
   getPromotions: () => api.get('/perfumes', { params: { is_promotion: true } }),
   getRatings: (id) => api.get(`/perfumes/${id}/ratings`),
   vote: (id, data) => api.post(`/perfumes/${id}/ratings`, data),
+  getComments: (id) => api.get(`/perfumes/${id}/comments`),
+  addComment: (id, data) => api.post(`/perfumes/${id}/comments`, data),
 };
 
 export const leadApi = {
@@ -80,11 +82,48 @@ export const adminApi = {
   updateOrderStatus: (id, status) => api.put(`/admin/orders/${id}/status?status=${status}`),
   
   // Settings
-  getSettings: () => api.get('/settings'),
+  getSettings: () => api.get('/admin/settings'),
   updateSettings: (data) => api.put('/admin/settings', data),
+  testMercadoPago: () => api.post('/admin/settings/test-mercadopago'),
+  testCora: () => api.post('/admin/settings/test-cora'),
+  testEmail: (email) => api.post(`/admin/settings/test-email?test_email=${email}`),
   
   // Dashboard
   getStats: () => api.get('/admin/dashboard/stats'),
+  
+  // Users
+  getUsers: (params) => api.get('/admin/users', { params }),
+  addUserPoints: (userId, points, description) => 
+    api.put(`/admin/users/${userId}/add-points?points=${points}&description=${description}`),
+  
+  // Comments (moderation)
+  getComments: (params) => api.get('/admin/comments', { params }),
+  approveComment: (id) => api.put(`/admin/comments/${id}/approve`),
+  rejectComment: (id, reason) => api.put(`/admin/comments/${id}/reject${reason ? `?reason=${reason}` : ''}`),
+  
+  // Loyalty
+  getLoyaltyLevels: () => api.get('/admin/loyalty/levels'),
+  updateLoyaltyLevel: (id, data) => api.put(`/admin/loyalty/levels/${id}`, data),
+  
+  // Campaigns
+  getCampaigns: (params) => api.get('/admin/campaigns', { params }),
+  createCampaign: (data) => api.post('/admin/campaigns', data),
+  sendCampaign: (id) => api.post(`/admin/campaigns/${id}/send`),
+};
+
+export const checkoutApi = {
+  calculate: (cartId, userId, useLoyaltyDiscount, usePoints) => 
+    api.post(`/checkout/calculate?cart_id=${cartId}&user_id=${userId || ''}&use_loyalty_discount=${useLoyaltyDiscount}&use_points=${usePoints}`),
+  createOrder: (data, userId) => 
+    api.post(`/checkout/create-order${userId ? `?user_id=${userId}` : ''}`, data),
+  getOrder: (orderId) => api.get(`/checkout/order/${orderId}`),
+  checkPaymentStatus: (orderId) => api.get(`/checkout/order/${orderId}/status`),
+};
+
+export const loyaltyApi = {
+  getLevels: () => api.get('/loyalty/levels'),
+  getMyStatus: () => api.get('/loyalty/my-status'),
+  getMyTransactions: (limit) => api.get('/loyalty/my-transactions', { params: { limit } }),
 };
 
 export const chatApi = {
