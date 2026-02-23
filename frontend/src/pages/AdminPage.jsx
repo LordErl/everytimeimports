@@ -157,6 +157,8 @@ const Sidebar = ({ admin, onLogout, isMobile = false }) => {
     { to: '/admin/leads', icon: Users, label: 'Leads' },
     { to: '/admin/pedidos', icon: ShoppingCart, label: 'Pedidos' },
     { to: '/admin/promocoes', icon: Tag, label: 'Promoções' },
+    { to: '/admin/comentarios', icon: MessageSquare, label: 'Comentários' },
+    { to: '/admin/campanhas', icon: Mail, label: 'Campanhas' },
     { to: '/admin/configuracoes', icon: Settings, label: 'Configurações' },
   ];
 
