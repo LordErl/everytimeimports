@@ -346,16 +346,20 @@ async def create_or_update_lead(lead_data: LeadCreate):
     
     if existing:
         # Update existing lead
+        update_data = {
+            "last_activity": datetime.now(timezone.utc).isoformat(),
+            "visits": existing.get("visits", 0) + 1
+        }
+        if lead_data.email:
+            update_data["email"] = lead_data.email
+        if lead_data.name:
+            update_data["name"] = lead_data.name
+        if lead_data.phone:
+            update_data["phone"] = lead_data.phone
+            
         await db.leads.update_one(
             {"id": existing["id"]},
-            {"$set": {
-                "last_activity": datetime.now(timezone.utc).isoformat(),
-                "visits": existing.get("visits", 0) + 1
-            }, "$addToSet": {
-                "email": lead_data.email if lead_data.email else existing.get("email"),
-                "name": lead_data.name if lead_data.name else existing.get("name"),
-                "phone": lead_data.phone if lead_data.phone else existing.get("phone")
-            }}
+            {"$set": update_data}
         )
         updated = await db.leads.find_one({"id": existing["id"]}, {"_id": 0})
         return Lead(**updated)
