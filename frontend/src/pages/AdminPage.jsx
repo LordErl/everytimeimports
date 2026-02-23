@@ -24,7 +24,12 @@ import {
   Menu,
   AlertCircle,
   TrendingUp,
-  DollarSign
+  DollarSign,
+  MessageSquare,
+  Mail,
+  Check,
+  X,
+  Send
 } from 'lucide-react';
 
 // Admin Context
