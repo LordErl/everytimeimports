@@ -7,12 +7,18 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 
 ### Novos Recursos Implementados
 1. **Logo da marca** inserido no navbar, hero, footer e menu mobile
-2. **Frase de Guerlain** "Perfume é a forma mais intensa de memória." em destaque
+2. **Citações Diversificadas**:
+   - HomePage: Frase de Jean Paul Guerlain (fixa)
+   - Demais páginas (ProductPage, Footer, ComparePage, Menu Mobile): Citações aleatórias de famosos sobre perfumes (excluindo Guerlain)
 3. **Acordes Coloridos** estilo Fragrantica com cores específicas por tipo de acorde
 4. **Sistema de Avaliação Completo**:
    - Avaliações: Amo, Gosto, OK, Não Gosto, Odeio
    - Quando Usar: Inverno, Primavera, Verão, Outono, Dia, Noite
    - Contagem de votos e média de avaliação
+5. **Comparador de Fragrâncias** - Permite comparar até 3 perfumes lado a lado com:
+   - Imagem, nome, preço, acordes, pirâmide olfativa, avaliações
+   - Barra flutuante para gerenciar seleção
+   - Botão de comparar em cada card de produto
 
 ## Arquitetura
 - **Frontend**: React + Tailwind CSS + shadcn/ui
@@ -36,6 +42,8 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 - [x] Filtros por gênero, família olfativa, preço
 - [x] Sistema de promoções e destaques
 - [x] Newsletter
+- [x] Comparador de Fragrâncias (até 3 perfumes lado a lado)
+- [x] Citações diversificadas (Guerlain na HomePage, aleatórias nas demais)
 
 ## Backlog P0/P1/P2
 ### P0 (Urgente)
@@ -51,7 +59,7 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 - Sistema de fidelidade/clube de compras
 - Campanhas de email marketing para leads
 - Múltiplas categorias de produtos (além de perfumes)
-- Comparador de fragrâncias
+- Integração com Supabase (solicitado pelo usuário)
 
 ## Credenciais Admin
 - Email: admin@importseverytime.com
