@@ -28,6 +28,7 @@ export const Navbar = () => {
   const { cartItemCount, setCartOpen, user, logout } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const quote = useMemo(() => getRandomQuote(true), []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -57,8 +58,8 @@ export const Navbar = () => {
               <div className="flex flex-col items-center pt-8">
                 <img src={LOGO_URL} alt="IE" className="w-32 h-32 mb-6" />
                 <p className="text-xs text-zinc-400 italic mb-8 text-center px-4">
-                  "Perfume é a forma mais intensa de memória."
-                  <br /><span className="text-zinc-500">– Jean Paul Guerlain</span>
+                  "{quote.quote}"
+                  <br /><span className="text-zinc-500">– {quote.author}</span>
                 </p>
               </div>
               <div className="flex flex-col gap-6 px-4">
