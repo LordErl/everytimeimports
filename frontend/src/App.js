@@ -92,6 +92,14 @@ function App() {
                   </PublicLayout>
                 }
               />
+              <Route
+                path="/checkout"
+                element={
+                  <PublicLayout>
+                    <CheckoutPage />
+                  </PublicLayout>
+                }
+              />
               <Route path="/login" element={<LoginPage />} />
             </Routes>
           </BrowserRouter>
