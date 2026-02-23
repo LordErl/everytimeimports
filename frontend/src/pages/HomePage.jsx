@@ -3,54 +3,64 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { ProductCard } from '../components/custom/ProductCard';
 import { perfumeApi, promotionApi } from '../lib/api';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles, GitCompare } from 'lucide-react';
 
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";
 
 const HeroSection = () => (
-  <section className="relative h-screen min-h-[600px] flex items-center" data-testid="hero-section">
+  <section className="relative h-screen min-h-[700px] flex items-center" data-testid="hero-section">
     <div className="absolute inset-0 z-0">
       <img
         src="https://images.pexels.com/photos/4483620/pexels-photo-4483620.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1080&w=1920"
         alt="Luxury perfume"
         className="w-full h-full object-cover"
       />
-      <div className="absolute inset-0 bg-black/50" />
+      <div className="absolute inset-0 bg-black/60" />
     </div>
     
     <div className="relative z-10 max-w-[1600px] mx-auto px-6 md:px-12 w-full">
-      <div className="max-w-2xl">
-        {/* Logo */}
-        <img src={LOGO_URL} alt="IE" className="w-32 h-32 mb-6" />
+      <div className="max-w-3xl">
+        {/* Logo - 5x maior (160px -> agora ~250px) */}
+        <img 
+          src={LOGO_URL} 
+          alt="IE" 
+          className="w-48 h-48 md:w-64 md:h-64 mb-8 drop-shadow-2xl" 
+          style={{ filter: 'drop-shadow(0 25px 50px rgba(212, 175, 55, 0.3))' }}
+        />
         
         <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-4">
           Coleção Exclusiva
         </p>
-        <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white mb-6 leading-tight">
+        <h1 className="font-serif text-4xl sm:text-5xl lg:text-7xl text-white mb-6 leading-tight">
           A Arte da<br />Perfumaria de Luxo
         </h1>
         
-        {/* Guerlain Quote */}
-        <p className="text-white/90 italic text-lg mb-2">
-          "Perfume é a forma mais intensa de memória."
-        </p>
-        <p className="text-white/60 text-sm mb-8">
-          – Jean Paul Guerlain
-        </p>
+        {/* Guerlain Quote - Apenas na homepage */}
+        <div className="border-l-2 border-[#d4af37] pl-6 mb-10">
+          <p className="text-white/90 italic text-xl md:text-2xl mb-2">
+            "Perfume é a forma mais intensa de memória."
+          </p>
+          <p className="text-[#d4af37] text-sm">
+            – Jean Paul Guerlain
+          </p>
+        </div>
         
         <div className="flex flex-col sm:flex-row gap-4">
           <Button 
             asChild 
-            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-12 px-8 text-sm uppercase tracking-wider"
+            className="bg-[#d4af37] text-zinc-900 hover:bg-[#c9a42f] rounded-none h-14 px-10 text-sm uppercase tracking-wider font-medium"
           >
             <Link to="/catalogo">Explorar Coleção</Link>
           </Button>
           <Button 
             asChild 
             variant="outline"
-            className="border-white text-white hover:bg-white/10 rounded-none h-12 px-8 text-sm uppercase tracking-wider"
+            className="border-white text-white hover:bg-white/10 rounded-none h-14 px-10 text-sm uppercase tracking-wider"
           >
-            <Link to="/catalogo?is_featured=true">Destaques</Link>
+            <Link to="/comparar">
+              <GitCompare className="w-4 h-4 mr-2" />
+              Comparar Fragrâncias
+            </Link>
           </Button>
         </div>
       </div>
