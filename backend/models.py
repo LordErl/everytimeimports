@@ -314,6 +314,13 @@ class Settings(Base):
     points_per_real = Column(Integer, default=1)
     points_value = Column(Float, default=0.01)
     
+    # WAHA WhatsApp Settings
+    waha_enabled = Column(Boolean, default=False)
+    waha_api_url = Column(String(255), default="http://localhost:3000")
+    waha_session_name = Column(String(100), default="default")
+    waha_api_key = Column(String(255))
+    whatsapp_notifications_enabled = Column(Boolean, default=True)
+    
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
 class ChatHistory(Base):
