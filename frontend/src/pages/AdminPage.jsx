@@ -1,0 +1,983 @@
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
+import { adminAuthApi, adminApi, perfumeApi } from '../lib/api';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Sheet, SheetContent, SheetTrigger } from '../components/ui/sheet';
+import { 
+  LayoutDashboard, 
+  Package, 
+  Users, 
+  ShoppingCart, 
+  Tag, 
+  Settings, 
+  LogOut,
+  Plus,
+  Edit,
+  Trash2,
+  Menu,
+  AlertCircle,
+  TrendingUp,
+  DollarSign
+} from 'lucide-react';
+
+// Admin Context
+const AdminContext = React.createContext(null);
+
+const useAdmin = () => {
+  const context = React.useContext(AdminContext);
+  if (!context) throw new Error('useAdmin must be used within AdminProvider');
+  return context;
+};
+
+// Admin Login Component
+const AdminLogin = ({ onLogin }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [isSetup, setIsSetup] = useState(false);
+  const [name, setName] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      if (isSetup) {
+        const res = await adminAuthApi.setup({ name, email, password });
+        localStorage.setItem('admin_token', res.data.token);
+        onLogin(res.data.admin);
+      } else {
+        const res = await adminAuthApi.login({ email, password });
+        localStorage.setItem('admin_token', res.data.token);
+        onLogin(res.data.admin);
+      }
+    } catch (err) {
+      const detail = err.response?.data?.detail || 'Erro ao fazer login';
+      if (detail.includes('Admin already exists')) {
+        setError('Administrador já existe. Faça login.');
+        setIsSetup(false);
+      } else if (detail.includes('Invalid credentials') && !isSetup) {
+        setError('Credenciais inválidas. Se é o primeiro acesso, clique em "Primeiro Acesso".');
+      } else {
+        setError(detail);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-zinc-50 p-6" data-testid="admin-login">
+      <Card className="w-full max-w-md rounded-none">
+        <CardHeader className="text-center">
+          <CardTitle className="font-serif text-2xl">Administração</CardTitle>
+          <CardDescription>
+            {isSetup ? 'Criar primeiro administrador' : 'Faça login para continuar'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm">
+              {error}
+            </div>
+          )}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {isSetup && (
+              <div>
+                <Label className="text-xs uppercase tracking-wider">Nome</Label>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="rounded-none mt-1"
+                  required
+                  data-testid="admin-name"
+                />
+              </div>
+            )}
+            <div>
+              <Label className="text-xs uppercase tracking-wider">E-mail</Label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="rounded-none mt-1"
+                required
+                data-testid="admin-email"
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Senha</Label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="rounded-none mt-1"
+                required
+                data-testid="admin-password"
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full rounded-none h-12 bg-zinc-900 hover:bg-zinc-800"
+              disabled={loading}
+              data-testid="admin-submit"
+            >
+              {loading ? 'Carregando...' : isSetup ? 'Criar Administrador' : 'Entrar'}
+            </Button>
+          </form>
+          <button
+            onClick={() => setIsSetup(!isSetup)}
+            className="w-full mt-4 text-sm text-zinc-500 hover:text-zinc-900"
+          >
+            {isSetup ? 'Já tenho conta' : 'Primeiro Acesso'}
+          </button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// Sidebar Component
+const Sidebar = ({ admin, onLogout, isMobile = false }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const links = [
+    { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
+    { to: '/admin/produtos', icon: Package, label: 'Produtos' },
+    { to: '/admin/leads', icon: Users, label: 'Leads' },
+    { to: '/admin/pedidos', icon: ShoppingCart, label: 'Pedidos' },
+    { to: '/admin/promocoes', icon: Tag, label: 'Promoções' },
+    { to: '/admin/configuracoes', icon: Settings, label: 'Configurações' },
+  ];
+
+  const isActive = (link) => {
+    if (link.exact) return location.pathname === link.to;
+    return location.pathname.startsWith(link.to);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('admin_token');
+    onLogout();
+    navigate('/admin');
+  };
+
+  return (
+    <div className={`flex flex-col h-full bg-zinc-900 text-white ${isMobile ? '' : 'w-64'}`}>
+      <div className="p-6 border-b border-zinc-800">
+        <Link to="/admin" className="font-serif text-xl">ADMIN</Link>
+        <p className="text-xs text-zinc-500 mt-1">{admin?.email}</p>
+      </div>
+      
+      <nav className="flex-1 p-4 space-y-1">
+        {links.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            className={`flex items-center gap-3 px-4 py-3 rounded-none text-sm transition-colors ${
+              isActive(link) 
+                ? 'bg-zinc-800 text-white' 
+                : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
+            }`}
+          >
+            <link.icon className="w-4 h-4" />
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="p-4 border-t border-zinc-800">
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-4 py-3 w-full text-sm text-zinc-400 hover:text-white transition-colors"
+          data-testid="admin-logout"
+        >
+          <LogOut className="w-4 h-4" />
+          Sair
+        </button>
+        <Link
+          to="/"
+          className="flex items-center gap-3 px-4 py-2 mt-2 text-xs text-zinc-500 hover:text-zinc-400"
+        >
+          Voltar para a loja
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+// Dashboard Component
+const Dashboard = () => {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await adminApi.getStats();
+        setStats(res.data);
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  if (loading) {
+    return <div className="p-6">Carregando...</div>;
+  }
+
+  const statCards = [
+    { label: 'Total de Produtos', value: stats?.total_perfumes || 0, icon: Package, color: 'bg-blue-500' },
+    { label: 'Leads Capturados', value: stats?.total_leads || 0, icon: Users, color: 'bg-green-500' },
+    { label: 'Pedidos', value: stats?.total_orders || 0, icon: ShoppingCart, color: 'bg-purple-500' },
+    { label: 'Pedidos Pendentes', value: stats?.pending_orders || 0, icon: AlertCircle, color: 'bg-yellow-500' },
+    { label: 'Estoque Baixo', value: stats?.low_stock_products || 0, icon: TrendingUp, color: 'bg-red-500' },
+    { label: 'Receita Total', value: `R$ ${(stats?.total_revenue || 0).toLocaleString('pt-BR')}`, icon: DollarSign, color: 'bg-emerald-500' },
+  ];
+
+  return (
+    <div className="p-6" data-testid="admin-dashboard">
+      <h1 className="font-serif text-2xl mb-6">Dashboard</h1>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {statCards.map((stat, index) => (
+          <Card key={index} className="rounded-none">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className={`${stat.color} p-3 rounded-none text-white`}>
+                  <stat.icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500 uppercase tracking-wider">{stat.label}</p>
+                  <p className="text-2xl font-semibold">{stat.value}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Products Management
+const ProductsPage = () => {
+  const [perfumes, setPerfumes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editingPerfume, setEditingPerfume] = useState(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const fetchPerfumes = async () => {
+    try {
+      const res = await perfumeApi.getAll({});
+      setPerfumes(res.data);
+    } catch (error) {
+      console.error('Error fetching perfumes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPerfumes();
+  }, []);
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Tem certeza que deseja excluir este produto?')) return;
+    try {
+      await adminApi.deletePerfume(id);
+      fetchPerfumes();
+    } catch (error) {
+      console.error('Error deleting perfume:', error);
+    }
+  };
+
+  const handleSave = async (data) => {
+    try {
+      if (editingPerfume?.id) {
+        await adminApi.updatePerfume(editingPerfume.id, data);
+      } else {
+        await adminApi.createPerfume(data);
+      }
+      setIsDialogOpen(false);
+      setEditingPerfume(null);
+      fetchPerfumes();
+    } catch (error) {
+      console.error('Error saving perfume:', error);
+    }
+  };
+
+  return (
+    <div className="p-6" data-testid="admin-products">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="font-serif text-2xl">Produtos</h1>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button 
+              className="rounded-none"
+              onClick={() => setEditingPerfume(null)}
+              data-testid="add-product-button"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Novo Produto
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-serif">
+                {editingPerfume ? 'Editar Produto' : 'Novo Produto'}
+              </DialogTitle>
+            </DialogHeader>
+            <ProductForm 
+              perfume={editingPerfume} 
+              onSave={handleSave}
+              onCancel={() => setIsDialogOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? (
+        <p>Carregando...</p>
+      ) : (
+        <Card className="rounded-none">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Produto</TableHead>
+                <TableHead>Marca</TableHead>
+                <TableHead>Preço</TableHead>
+                <TableHead>Estoque</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="w-24">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {perfumes.map((perfume) => (
+                <TableRow key={perfume.id}>
+                  <TableCell className="font-medium">{perfume.name}</TableCell>
+                  <TableCell>{perfume.brand}</TableCell>
+                  <TableCell>R$ {perfume.price.toLocaleString('pt-BR')}</TableCell>
+                  <TableCell>
+                    <span className={perfume.stock < 5 ? 'text-red-600' : ''}>
+                      {perfume.stock}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      {perfume.is_featured && (
+                        <span className="text-xs bg-zinc-100 px-2 py-0.5">Destaque</span>
+                      )}
+                      {perfume.is_promotion && (
+                        <span className="text-xs bg-yellow-100 px-2 py-0.5">Promo</span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditingPerfume(perfume);
+                          setIsDialogOpen(true);
+                        }}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(perfume.id)}
+                      >
+                        <Trash2 className="w-4 h-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+// Product Form Component
+const ProductForm = ({ perfume, onSave, onCancel }) => {
+  const [formData, setFormData] = useState({
+    name: perfume?.name || '',
+    brand: perfume?.brand || '',
+    description: perfume?.description || '',
+    price: perfume?.price || '',
+    original_price: perfume?.original_price || '',
+    volume_ml: perfume?.volume_ml || 100,
+    gender: perfume?.gender || 'unisex',
+    olfactory_family: perfume?.olfactory_family || 'woody',
+    stock: perfume?.stock || 0,
+    is_featured: perfume?.is_featured || false,
+    is_promotion: perfume?.is_promotion || false,
+    launch_year: perfume?.launch_year || '',
+    images: perfume?.images?.join('\n') || '',
+    pyramid: {
+      top_notes: perfume?.pyramid?.top_notes?.map(n => n.name).join(', ') || '',
+      heart_notes: perfume?.pyramid?.heart_notes?.map(n => n.name).join(', ') || '',
+      base_notes: perfume?.pyramid?.base_notes?.map(n => n.name).join(', ') || '',
+    },
+    accords: perfume?.accords?.map(a => `${a.name}:${a.percentage}`).join('\n') || '',
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    const parseNotes = (str) => str.split(',').map(s => s.trim()).filter(Boolean).map(name => ({ name }));
+    const parseAccords = (str) => str.split('\n').map(s => {
+      const [name, percentage] = s.split(':');
+      return name?.trim() ? { name: name.trim(), percentage: parseInt(percentage) || 50 } : null;
+    }).filter(Boolean);
+
+    const data = {
+      name: formData.name,
+      brand: formData.brand,
+      description: formData.description,
+      price: parseFloat(formData.price),
+      original_price: formData.original_price ? parseFloat(formData.original_price) : null,
+      volume_ml: parseInt(formData.volume_ml),
+      gender: formData.gender,
+      olfactory_family: formData.olfactory_family,
+      stock: parseInt(formData.stock),
+      is_featured: formData.is_featured,
+      is_promotion: formData.is_promotion,
+      launch_year: formData.launch_year ? parseInt(formData.launch_year) : null,
+      images: formData.images.split('\n').map(s => s.trim()).filter(Boolean),
+      pyramid: {
+        top_notes: parseNotes(formData.pyramid.top_notes),
+        heart_notes: parseNotes(formData.pyramid.heart_notes),
+        base_notes: parseNotes(formData.pyramid.base_notes),
+      },
+      accords: parseAccords(formData.accords),
+    };
+
+    onSave(data);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4" data-testid="product-form">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Nome</Label>
+          <Input
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            className="rounded-none mt-1"
+            required
+          />
+        </div>
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Marca</Label>
+          <Input
+            value={formData.brand}
+            onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+            className="rounded-none mt-1"
+            required
+          />
+        </div>
+      </div>
+
+      <div>
+        <Label className="text-xs uppercase tracking-wider">Descrição</Label>
+        <Textarea
+          value={formData.description}
+          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          className="rounded-none mt-1"
+          rows={3}
+          required
+        />
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Preço (R$)</Label>
+          <Input
+            type="number"
+            step="0.01"
+            value={formData.price}
+            onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+            className="rounded-none mt-1"
+            required
+          />
+        </div>
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Preço Original</Label>
+          <Input
+            type="number"
+            step="0.01"
+            value={formData.original_price}
+            onChange={(e) => setFormData({ ...formData, original_price: e.target.value })}
+            className="rounded-none mt-1"
+            placeholder="Opcional"
+          />
+        </div>
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Volume (ml)</Label>
+          <Input
+            type="number"
+            value={formData.volume_ml}
+            onChange={(e) => setFormData({ ...formData, volume_ml: e.target.value })}
+            className="rounded-none mt-1"
+            required
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Gênero</Label>
+          <Select value={formData.gender} onValueChange={(v) => setFormData({ ...formData, gender: v })}>
+            <SelectTrigger className="rounded-none mt-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="masculine">Masculino</SelectItem>
+              <SelectItem value="feminine">Feminino</SelectItem>
+              <SelectItem value="unisex">Unissex</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Família Olfativa</Label>
+          <Select value={formData.olfactory_family} onValueChange={(v) => setFormData({ ...formData, olfactory_family: v })}>
+            <SelectTrigger className="rounded-none mt-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="woody">Amadeirado</SelectItem>
+              <SelectItem value="floral">Floral</SelectItem>
+              <SelectItem value="oriental">Oriental</SelectItem>
+              <SelectItem value="fresh">Fresco</SelectItem>
+              <SelectItem value="citrus">Cítrico</SelectItem>
+              <SelectItem value="aromatic">Aromático</SelectItem>
+              <SelectItem value="gourmand">Gourmand</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Estoque</Label>
+          <Input
+            type="number"
+            value={formData.stock}
+            onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+            className="rounded-none mt-1"
+            required
+          />
+        </div>
+      </div>
+
+      <div className="flex gap-4">
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={formData.is_featured}
+            onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
+          />
+          <span className="text-sm">Destaque</span>
+        </label>
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={formData.is_promotion}
+            onChange={(e) => setFormData({ ...formData, is_promotion: e.target.checked })}
+          />
+          <span className="text-sm">Em Promoção</span>
+        </label>
+      </div>
+
+      <div>
+        <Label className="text-xs uppercase tracking-wider">URLs das Imagens (uma por linha)</Label>
+        <Textarea
+          value={formData.images}
+          onChange={(e) => setFormData({ ...formData, images: e.target.value })}
+          className="rounded-none mt-1"
+          rows={2}
+          placeholder="https://exemplo.com/imagem1.jpg"
+        />
+      </div>
+
+      <div className="border-t pt-4">
+        <h4 className="text-sm font-medium mb-3">Pirâmide Olfativa</h4>
+        <div className="space-y-3">
+          <div>
+            <Label className="text-xs">Notas de Topo (separadas por vírgula)</Label>
+            <Input
+              value={formData.pyramid.top_notes}
+              onChange={(e) => setFormData({ 
+                ...formData, 
+                pyramid: { ...formData.pyramid, top_notes: e.target.value }
+              })}
+              className="rounded-none mt-1"
+              placeholder="Bergamota, Limão, Lavanda"
+            />
+          </div>
+          <div>
+            <Label className="text-xs">Notas de Coração</Label>
+            <Input
+              value={formData.pyramid.heart_notes}
+              onChange={(e) => setFormData({ 
+                ...formData, 
+                pyramid: { ...formData.pyramid, heart_notes: e.target.value }
+              })}
+              className="rounded-none mt-1"
+              placeholder="Rosa, Jasmim, Íris"
+            />
+          </div>
+          <div>
+            <Label className="text-xs">Notas de Fundo</Label>
+            <Input
+              value={formData.pyramid.base_notes}
+              onChange={(e) => setFormData({ 
+                ...formData, 
+                pyramid: { ...formData.pyramid, base_notes: e.target.value }
+              })}
+              className="rounded-none mt-1"
+              placeholder="Sândalo, Almíscar, Baunilha"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <Label className="text-xs uppercase tracking-wider">Acordes (nome:porcentagem, um por linha)</Label>
+        <Textarea
+          value={formData.accords}
+          onChange={(e) => setFormData({ ...formData, accords: e.target.value })}
+          className="rounded-none mt-1"
+          rows={3}
+          placeholder="Amadeirado:80&#10;Floral:60&#10;Especiado:40"
+        />
+      </div>
+
+      <div className="flex gap-3 pt-4">
+        <Button type="submit" className="rounded-none flex-1" data-testid="save-product">
+          Salvar
+        </Button>
+        <Button type="button" variant="outline" className="rounded-none" onClick={onCancel}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+// Leads Page
+const LeadsPage = () => {
+  const [leads, setLeads] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [leadsRes, statsRes] = await Promise.all([
+          adminApi.getLeads({ limit: 100 }),
+          adminApi.getLeadStats()
+        ]);
+        setLeads(leadsRes.data);
+        setStats(statsRes.data);
+      } catch (error) {
+        console.error('Error fetching leads:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  return (
+    <div className="p-6" data-testid="admin-leads">
+      <h1 className="font-serif text-2xl mb-6">Leads</h1>
+
+      {stats && (
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          <Card className="rounded-none">
+            <CardContent className="p-4">
+              <p className="text-xs text-zinc-500">Total de Leads</p>
+              <p className="text-2xl font-semibold">{stats.total_leads}</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardContent className="p-4">
+              <p className="text-xs text-zinc-500">Inscritos Newsletter</p>
+              <p className="text-2xl font-semibold">{stats.subscribed}</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardContent className="p-4">
+              <p className="text-xs text-zinc-500">Leads Hoje</p>
+              <p className="text-2xl font-semibold">{stats.today_leads}</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {loading ? (
+        <p>Carregando...</p>
+      ) : (
+        <Card className="rounded-none">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>E-mail</TableHead>
+                <TableHead>Nome</TableHead>
+                <TableHead>Telefone</TableHead>
+                <TableHead>Origem</TableHead>
+                <TableHead>Visitas</TableHead>
+                <TableHead>Newsletter</TableHead>
+                <TableHead>Última Atividade</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {leads.map((lead) => (
+                <TableRow key={lead.id}>
+                  <TableCell>{lead.email || '-'}</TableCell>
+                  <TableCell>{lead.name || '-'}</TableCell>
+                  <TableCell>{lead.phone || '-'}</TableCell>
+                  <TableCell>{lead.source}</TableCell>
+                  <TableCell>{lead.visits}</TableCell>
+                  <TableCell>
+                    {lead.subscribed_newsletter ? (
+                      <span className="text-green-600">Sim</span>
+                    ) : (
+                      <span className="text-zinc-400">Não</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-zinc-500">
+                    {new Date(lead.last_activity).toLocaleString('pt-BR')}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+// Orders Page (placeholder)
+const OrdersPage = () => (
+  <div className="p-6" data-testid="admin-orders">
+    <h1 className="font-serif text-2xl mb-6">Pedidos</h1>
+    <Card className="rounded-none">
+      <CardContent className="p-12 text-center text-zinc-500">
+        <ShoppingCart className="w-12 h-12 mx-auto mb-4 opacity-50" />
+        <p>Nenhum pedido ainda.</p>
+        <p className="text-sm mt-2">Os pedidos aparecerão aqui quando os clientes finalizarem compras.</p>
+      </CardContent>
+    </Card>
+  </div>
+);
+
+// Promotions Page (placeholder)
+const PromotionsPage = () => (
+  <div className="p-6" data-testid="admin-promotions">
+    <h1 className="font-serif text-2xl mb-6">Promoções</h1>
+    <Card className="rounded-none">
+      <CardContent className="p-12 text-center text-zinc-500">
+        <Tag className="w-12 h-12 mx-auto mb-4 opacity-50" />
+        <p>Gerencie suas promoções aqui.</p>
+        <Button className="mt-4 rounded-none">
+          <Plus className="w-4 h-4 mr-2" />
+          Criar Promoção
+        </Button>
+      </CardContent>
+    </Card>
+  </div>
+);
+
+// Settings Page
+const SettingsPage = () => {
+  const [settings, setSettings] = useState({
+    whatsapp_number: '',
+    store_name: '',
+    store_email: '',
+  });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await adminApi.getSettings();
+        setSettings(res.data);
+      } catch (error) {
+        console.error('Error fetching settings:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSettings();
+  }, []);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await adminApi.updateSettings(settings);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (error) {
+      console.error('Error saving settings:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-settings">
+      <h1 className="font-serif text-2xl mb-6">Configurações</h1>
+      
+      <Card className="rounded-none max-w-xl">
+        <CardHeader>
+          <CardTitle>Configurações da Loja</CardTitle>
+          <CardDescription>Informações gerais e integrações</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Nome da Loja</Label>
+              <Input
+                value={settings.store_name}
+                onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
+                className="rounded-none mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">E-mail da Loja</Label>
+              <Input
+                type="email"
+                value={settings.store_email}
+                onChange={(e) => setSettings({ ...settings, store_email: e.target.value })}
+                className="rounded-none mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Número WhatsApp (com DDD)</Label>
+              <Input
+                value={settings.whatsapp_number}
+                onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                className="rounded-none mt-1"
+                placeholder="5563991338936"
+              />
+              <p className="text-xs text-zinc-500 mt-1">Formato: código do país + DDD + número (sem espaços ou traços)</p>
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Webhook WAHA (opcional)</Label>
+              <Input
+                value={settings.waha_webhook_url || ''}
+                onChange={(e) => setSettings({ ...settings, waha_webhook_url: e.target.value })}
+                className="rounded-none mt-1"
+                placeholder="https://n8n.exemplo.com/webhook/..."
+              />
+            </div>
+            <Button type="submit" className="rounded-none" disabled={saving} data-testid="save-settings">
+              {saving ? 'Salvando...' : saved ? 'Salvo!' : 'Salvar Configurações'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// Main Admin Page Component
+export const AdminPage = () => {
+  const [admin, setAdmin] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('admin_token');
+    if (token) {
+      // Validate token by trying to get dashboard stats
+      adminApi.getStats()
+        .then(() => {
+          // Token is valid, decode it to get admin info
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          setAdmin({ email: payload.email, role: payload.role });
+        })
+        .catch(() => {
+          localStorage.removeItem('admin_token');
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
+  }
+
+  if (!admin) {
+    return <AdminLogin onLogin={setAdmin} />;
+  }
+
+  return (
+    <AdminContext.Provider value={{ admin }}>
+      <div className="min-h-screen flex bg-zinc-50">
+        {/* Desktop Sidebar */}
+        <aside className="hidden md:block">
+          <Sidebar admin={admin} onLogout={() => setAdmin(null)} />
+        </aside>
+
+        {/* Mobile Header */}
+        <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-zinc-900 text-white">
+          <div className="flex items-center justify-between p-4">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="sm" className="text-white">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 w-64">
+                <Sidebar admin={admin} onLogout={() => setAdmin(null)} isMobile />
+              </SheetContent>
+            </Sheet>
+            <span className="font-serif">ADMIN</span>
+            <div className="w-8" />
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <main className="flex-1 md:pt-0 pt-14 overflow-x-hidden">
+          <Routes>
+            <Route index element={<Dashboard />} />
+            <Route path="produtos" element={<ProductsPage />} />
+            <Route path="leads" element={<LeadsPage />} />
+            <Route path="pedidos" element={<OrdersPage />} />
+            <Route path="promocoes" element={<PromotionsPage />} />
+            <Route path="configuracoes" element={<SettingsPage />} />
+          </Routes>
+        </main>
+      </div>
+    </AdminContext.Provider>
+  );
+};
+
+export default AdminPage;
