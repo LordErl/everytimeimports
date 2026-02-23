@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { ShoppingBag, Menu, X, User, MessageCircle } from 'lucide-react';
+import { ShoppingBag, Menu, User } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
+
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_luxury-fragrances-6/artifacts/a5jto6eo_ICONE.webp";
 
 const NavLink = ({ to, children, onClick }) => {
   const location = useLocation();
@@ -50,20 +52,27 @@ export const Navbar = () => {
                 <Menu className="w-5 h-5" />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-80">
-              <div className="flex flex-col gap-6 pt-8">
+            <SheetContent side="left" className="w-80 bg-zinc-900 text-white border-none">
+              <div className="flex flex-col items-center pt-8">
+                <img src={LOGO_URL} alt="IE" className="w-20 h-20 mb-6" />
+                <p className="text-xs text-zinc-400 italic mb-8 text-center px-4">
+                  "Perfume é a forma mais intensa de memória."
+                  <br /><span className="text-zinc-500">– Jean Paul Guerlain</span>
+                </p>
+              </div>
+              <div className="flex flex-col gap-6 px-4">
                 <NavLink to="/" onClick={() => setMobileOpen(false)}>Início</NavLink>
                 <NavLink to="/catalogo" onClick={() => setMobileOpen(false)}>Catálogo</NavLink>
                 <NavLink to="/catalogo?gender=feminine" onClick={() => setMobileOpen(false)}>Feminino</NavLink>
                 <NavLink to="/catalogo?gender=masculine" onClick={() => setMobileOpen(false)}>Masculino</NavLink>
                 <NavLink to="/catalogo?is_promotion=true" onClick={() => setMobileOpen(false)}>Promoções</NavLink>
-                <div className="border-t border-zinc-200 pt-6 mt-2">
+                <div className="border-t border-zinc-800 pt-6 mt-2">
                   {user ? (
                     <>
-                      <p className="text-sm text-zinc-600 mb-4">Olá, {user.name}</p>
+                      <p className="text-sm text-zinc-400 mb-4">Olá, {user.name}</p>
                       <button 
                         onClick={() => { logout(); setMobileOpen(false); }}
-                        className="text-xs uppercase tracking-[0.2em] text-zinc-500 hover:text-zinc-900"
+                        className="text-xs uppercase tracking-[0.2em] text-zinc-500 hover:text-white"
                       >
                         Sair
                       </button>
@@ -77,8 +86,11 @@ export const Navbar = () => {
           </Sheet>
 
           {/* Logo */}
-          <Link to="/" className="font-serif text-lg md:text-xl tracking-tight" data-testid="logo">
-            IMPORTSEVERYTIME
+          <Link to="/" className="flex items-center gap-3" data-testid="logo">
+            <img src={LOGO_URL} alt="IE" className="h-10 md:h-12" />
+            <span className="hidden sm:block font-serif text-lg md:text-xl tracking-tight text-[#d4af37]">
+              IMPORTSEVERYTIME
+            </span>
           </Link>
 
           {/* Desktop Nav */}
@@ -109,7 +121,7 @@ export const Navbar = () => {
             >
               <ShoppingBag className="w-5 h-5" />
               {cartItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-zinc-900 text-white text-[10px] rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#d4af37] text-zinc-900 text-[10px] rounded-full flex items-center justify-center font-medium">
                   {cartItemCount}
                 </span>
               )}
