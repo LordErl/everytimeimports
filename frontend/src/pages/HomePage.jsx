@@ -20,12 +20,12 @@ const HeroSection = () => (
     
     <div className="relative z-10 max-w-[1600px] mx-auto px-6 md:px-12 w-full">
       <div className="max-w-3xl">
-        {/* Logo - 5x maior (160px -> agora ~250px) */}
+        {/* Logo - Super Grande */}
         <img 
           src={LOGO_URL} 
           alt="IE" 
-          className="w-48 h-48 md:w-64 md:h-64 mb-8 drop-shadow-2xl" 
-          style={{ filter: 'drop-shadow(0 25px 50px rgba(212, 175, 55, 0.3))' }}
+          className="w-80 h-80 md:w-[420px] md:h-[420px] lg:w-[500px] lg:h-[500px] mb-8" 
+          style={{ filter: 'drop-shadow(0 35px 60px rgba(212, 175, 55, 0.4))' }}
         />
         
         <p className="text-xs uppercase tracking-[0.3em] text-[#d4af37] mb-4">
