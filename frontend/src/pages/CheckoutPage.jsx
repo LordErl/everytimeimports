@@ -459,7 +459,7 @@ const CheckoutPage = () => {
                             onChange={(e) => handleChange('useLoyaltyDiscount', e.target.checked)}
                           />
                           <span className="text-sm">
-                            Usar desconto de nível ({((user.loyalty_level === 'gold' ? 10 : user.loyalty_level === 'platinum' ? 15 : user.loyalty_level === 'silver' ? 5 : 0)}% = R$ {totals.loyaltyDiscount.toFixed(2)})
+                            Usar desconto de nível ({user.loyalty_level === 'gold' ? 10 : user.loyalty_level === 'platinum' ? 15 : user.loyalty_level === 'silver' ? 5 : 0}% = R$ {totals.loyaltyDiscount.toFixed(2)})
                           </span>
                         </label>
                       )}
