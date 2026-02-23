@@ -11,9 +11,10 @@ const formatNumber = (num) => {
 const RatingButton = ({ icon: Icon, label, count, color, isActive, onClick, hoverColor }) => (
   <button
     onClick={onClick}
-    className={`flex flex-col items-center gap-1 transition-all duration-200 hover:scale-110 ${
+    className={`flex flex-col items-center gap-1 transition-all duration-200 hover:scale-110 cursor-pointer relative z-10 ${
       isActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'
     }`}
+    data-testid={`rating-btn-${label.toLowerCase().replace(' ', '-')}`}
   >
     <div className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-colors ${
       isActive ? 'border-current' : 'border-zinc-300'
