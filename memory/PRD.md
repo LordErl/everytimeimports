@@ -84,15 +84,18 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 /app/backend/
 ├── server.py          # Servidor principal com rotas públicas
 ├── database.py        # Configuração Supabase/SQLAlchemy
-├── models.py          # Modelos SQLAlchemy (18 tabelas)
+├── models.py          # Modelos SQLAlchemy (22 tabelas)
 ├── routes/
 │   ├── admin_routes.py    # Rotas administrativas
-│   └── checkout_routes.py # Checkout e pagamentos
+│   ├── checkout_routes.py # Checkout e pagamentos
+│   └── extra_routes.py    # Cupons, relatórios, WAHA
 ├── services/
 │   ├── mercadopago_service.py  # Integração Mercado Pago
 │   ├── cora_service.py         # Integração Banco Cora
 │   ├── email_service.py        # Resend + SMTP
-│   └── loyalty_service.py      # Clube de fidelidade
+│   ├── loyalty_service.py      # Clube de fidelidade
+│   ├── waha_service.py         # WhatsApp WAHA
+│   └── notification_service.py # Notificações automáticas
 ├── alembic/           # Migrações do banco
 └── .env               # Configurações (Supabase, MP, Cora, etc.)
 ```
@@ -101,15 +104,18 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 ```
 /app/frontend/src/
 ├── pages/
-│   ├── HomePage.jsx      # Página principal
-│   ├── CatalogPage.jsx   # Catálogo
-│   ├── ProductPage.jsx   # Produto + Comentários
-│   ├── ComparePage.jsx   # Comparador
-│   └── AdminPage.jsx     # Admin completo
+│   ├── HomePage.jsx        # Página principal
+│   ├── CatalogPage.jsx     # Catálogo
+│   ├── ProductPage.jsx     # Produto + Comentários
+│   ├── ComparePage.jsx     # Comparador
+│   ├── CheckoutPage.jsx    # Checkout completo (NOVO)
+│   ├── ProfilePage.jsx     # Perfil + Fidelidade (NOVO)
+│   ├── OrderTrackingPage.jsx # Rastreamento
+│   └── AdminPage.jsx       # Admin completo
 ├── components/
-│   └── custom/           # Componentes customizados
+│   └── custom/             # Componentes customizados
 └── lib/
-    └── api.js            # API client atualizada
+    └── api.js              # API client atualizada
 ```
 
 ---
