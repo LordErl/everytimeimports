@@ -1,19 +1,34 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { ShoppingBag } from 'lucide-react';
+import { useCompare } from '../../context/CompareContext';
+import { ShoppingBag, GitCompare, Check } from 'lucide-react';
 
 export const ProductCard = ({ perfume, className = '' }) => {
   const { addToCart } = useApp();
+  const { addToCompare, removeFromCompare, isInCompare, canAddMore } = useCompare();
+  
   const hasDiscount = perfume.original_price && perfume.original_price > perfume.price;
   const discountPercent = hasDiscount 
     ? Math.round((1 - perfume.price / perfume.original_price) * 100) 
     : 0;
 
+  const inCompare = isInCompare(perfume.id);
+
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(perfume);
+  };
+
+  const handleToggleCompare = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (inCompare) {
+      removeFromCompare(perfume.id);
+    } else if (canAddMore) {
+      addToCompare(perfume);
+    }
   };
 
   return (
@@ -42,15 +57,33 @@ export const ProductCard = ({ perfume, className = '' }) => {
           )}
         </div>
 
-        {/* Add to Cart Button */}
-        <button
-          onClick={handleAddToCart}
-          disabled={perfume.stock === 0}
-          className="absolute bottom-3 right-3 z-10 w-10 h-10 bg-white rounded-none flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed"
-          data-testid={`add-to-cart-${perfume.id}`}
-        >
-          <ShoppingBag className="w-4 h-4" />
-        </button>
+        {/* Action Buttons */}
+        <div className="absolute bottom-3 right-3 z-10 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          {/* Compare Button */}
+          <button
+            onClick={handleToggleCompare}
+            disabled={!inCompare && !canAddMore}
+            className={`w-10 h-10 rounded-none flex items-center justify-center transition-colors ${
+              inCompare 
+                ? 'bg-[#d4af37] text-white' 
+                : 'bg-white hover:bg-zinc-100'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            title={inCompare ? 'Remover da comparação' : 'Adicionar à comparação'}
+            data-testid={`compare-btn-${perfume.id}`}
+          >
+            {inCompare ? <Check className="w-4 h-4" /> : <GitCompare className="w-4 h-4" />}
+          </button>
+          
+          {/* Add to Cart Button */}
+          <button
+            onClick={handleAddToCart}
+            disabled={perfume.stock === 0}
+            className="w-10 h-10 bg-white rounded-none flex items-center justify-center hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid={`add-to-cart-${perfume.id}`}
+          >
+            <ShoppingBag className="w-4 h-4" />
+          </button>
+        </div>
 
         {/* Image */}
         <img
@@ -65,7 +98,7 @@ export const ProductCard = ({ perfume, className = '' }) => {
         <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-400">
           {perfume.brand}
         </p>
-        <h3 className="font-serif text-lg text-zinc-900 group-hover:text-zinc-600 transition-colors">
+        <h3 className="font-serif text-lg text-zinc-900 group-hover:text-[#d4af37] transition-colors">
           {perfume.name}
         </h3>
         <p className="text-xs text-zinc-500">{perfume.volume_ml}ml</p>
