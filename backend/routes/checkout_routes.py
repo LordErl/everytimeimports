@@ -540,7 +540,10 @@ async def mercadopago_webhook(request: Request, db: AsyncSession = Depends(get_d
                             await send_order_notification(db, order, "awaiting_payment", "paid")
                         
                         elif status == "rejected":
+                            old_status = order.status
                             order.status = OrderStatusEnum.cancelled.value
+                            # Send cancellation notification
+                            await send_order_notification(db, order, old_status, "cancelled")
                         
                         await db.commit()
         
