@@ -564,7 +564,7 @@ async def send_campaign(campaign_id: str, db: AsyncSession = Depends(get_db)):
     # Get recipients based on target audience
     if campaign.target_audience == "all":
         lead_result = await db.execute(
-            select(Lead).where(Lead.subscribed_newsletter == True)
+            select(Lead).where(Lead.subscribed_newsletter.is_(True))
         )
         leads = lead_result.scalars().all()
         recipients = [lead.email for lead in leads if lead.email]
