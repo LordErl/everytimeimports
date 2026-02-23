@@ -239,12 +239,12 @@ const Dashboard = () => {
   }
 
   const statCards = [
-    { label: 'Total de Produtos', value: stats?.total_perfumes || 0, icon: Package, color: 'bg-blue-500' },
-    { label: 'Leads Capturados', value: stats?.total_leads || 0, icon: Users, color: 'bg-green-500' },
-    { label: 'Pedidos', value: stats?.total_orders || 0, icon: ShoppingCart, color: 'bg-purple-500' },
-    { label: 'Pedidos Pendentes', value: stats?.pending_orders || 0, icon: AlertCircle, color: 'bg-yellow-500' },
-    { label: 'Estoque Baixo', value: stats?.low_stock_products || 0, icon: TrendingUp, color: 'bg-red-500' },
-    { label: 'Receita Total', value: `R$ ${(stats?.total_revenue || 0).toLocaleString('pt-BR')}`, icon: DollarSign, color: 'bg-emerald-500' },
+    { label: 'Total de Produtos', value: stats?.totals?.perfumes || 0, icon: Package, color: 'bg-blue-500' },
+    { label: 'Leads Capturados', value: stats?.totals?.leads || 0, icon: Users, color: 'bg-green-500' },
+    { label: 'Pedidos', value: stats?.totals?.orders || 0, icon: ShoppingCart, color: 'bg-purple-500' },
+    { label: 'Pedidos Pendentes', value: stats?.pending?.orders || 0, icon: AlertCircle, color: 'bg-yellow-500' },
+    { label: 'Estoque Baixo', value: stats?.alerts?.low_stock || 0, icon: TrendingUp, color: 'bg-red-500' },
+    { label: 'Receita Total', value: `R$ ${(stats?.totals?.revenue || 0).toLocaleString('pt-BR')}`, icon: DollarSign, color: 'bg-emerald-500' },
   ];
 
   return (
