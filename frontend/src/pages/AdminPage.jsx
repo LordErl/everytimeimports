@@ -29,7 +29,10 @@ import {
   Mail,
   Check,
   X,
-  Send
+  Send,
+  Ticket,
+  MessageCircle,
+  BarChart3
 } from 'lucide-react';
 
 // Admin Context
