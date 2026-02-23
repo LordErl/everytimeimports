@@ -75,6 +75,22 @@ function App() {
                   </PublicLayout>
                 }
               />
+              <Route
+                path="/pedido/:orderId"
+                element={
+                  <PublicLayout>
+                    <OrderTrackingPage />
+                  </PublicLayout>
+                }
+              />
+              <Route
+                path="/rastrear"
+                element={
+                  <PublicLayout>
+                    <OrderTrackingPage />
+                  </PublicLayout>
+                }
+              />
               <Route path="/login" element={<LoginPage />} />
             </Routes>
           </BrowserRouter>
