@@ -254,10 +254,10 @@ class LuxuryFragranceAPITester:
             # Admin might already exist, try login with a different approach
             print("   Admin setup failed, trying existing admin login...")
             
-            # Try common admin credentials
+            # Try the specific admin credentials provided
             login_data = {
-                "email": "admin@admin.com",
-                "password": "admin123"
+                "email": "admin@importseverytime.com",
+                "password": "admin123456"
             }
             success, data = self.run_test("Admin Login (Existing)", "POST", "admin/auth/login", 200, login_data)
             
