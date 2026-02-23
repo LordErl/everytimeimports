@@ -17,6 +17,7 @@ import ProductPage from "./pages/ProductPage";
 import LoginPage from "./pages/LoginPage";
 import AdminPage from "./pages/AdminPage";
 import ComparePage from "./pages/ComparePage";
+import OrderTrackingPage from "./pages/OrderTrackingPage";
 
 // Layout wrapper for public pages
 const PublicLayout = ({ children }) => (
