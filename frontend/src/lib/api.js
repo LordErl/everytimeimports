@@ -31,6 +31,8 @@ export const perfumeApi = {
   getById: (id) => api.get(`/perfumes/${id}`),
   getFeatured: () => api.get('/perfumes', { params: { is_featured: true } }),
   getPromotions: () => api.get('/perfumes', { params: { is_promotion: true } }),
+  getRatings: (id) => api.get(`/perfumes/${id}/ratings`),
+  vote: (id, data) => api.post(`/perfumes/${id}/ratings`, data),
 };
 
 export const leadApi = {
