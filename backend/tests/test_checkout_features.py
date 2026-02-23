@@ -41,9 +41,9 @@ class TestAdminAuth:
         })
         assert response.status_code == 200
         data = response.json()
-        assert "access_token" in data
+        assert "token" in data  # API returns 'token', not 'access_token'
         print(f"Admin login successful, token received")
-        return data["access_token"]
+        return data["token"]
 
 
 class TestAdminSettings:
