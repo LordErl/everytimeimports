@@ -1010,3 +1010,188 @@ async def update_abandonment_settings(
         "admin_email_enabled": settings.admin_abandonment_email_enabled
     }
 
+
+# ==================== REPORTS ====================
+
+@admin_router.get("/reports/sales")
+async def get_sales_report(
+    period: str = Query("month"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get detailed sales report"""
+    now = datetime.now(timezone.utc)
+    
+    # Define period start
+    if period == "day":
+        start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    elif period == "week":
+        start_date = now - timedelta(days=7)
+    elif period == "month":
+        start_date = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    elif period == "quarter":
+        quarter_start = ((now.month - 1) // 3) * 3 + 1
+        start_date = now.replace(month=quarter_start, day=1, hour=0, minute=0, second=0, microsecond=0)
+    elif period == "year":
+        start_date = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+    else:
+        start_date = now - timedelta(days=30)
+    
+    # Get orders in period
+    orders_result = await db.execute(
+        select(Order).where(Order.created_at >= start_date)
+    )
+    orders = orders_result.scalars().all()
+    
+    # Calculate summary
+    total_revenue = sum(o.total for o in orders if o.payment_status == "paid")
+    total_orders = len(orders)
+    paid_orders = len([o for o in orders if o.payment_status == "paid"])
+    avg_order_value = total_revenue / paid_orders if paid_orders > 0 else 0
+    
+    # By status
+    status_counts = {}
+    for o in orders:
+        if o.status not in status_counts:
+            status_counts[o.status] = {"count": 0, "total": 0}
+        status_counts[o.status]["count"] += 1
+        status_counts[o.status]["total"] += o.total
+    
+    by_status = [
+        {"status": status, "count": data["count"], "total": data["total"]}
+        for status, data in status_counts.items()
+    ]
+    
+    # By payment method
+    payment_counts = {}
+    for o in orders:
+        method = o.payment_method or "pending"
+        if method not in payment_counts:
+            payment_counts[method] = {"count": 0, "total": 0}
+        payment_counts[method]["count"] += 1
+        payment_counts[method]["total"] += o.total
+    
+    by_payment_method = [
+        {"method": method, "count": data["count"], "total": data["total"]}
+        for method, data in payment_counts.items()
+    ]
+    
+    # By day
+    daily_data = {}
+    for o in orders:
+        day = o.created_at.strftime("%Y-%m-%d")
+        if day not in daily_data:
+            daily_data[day] = {"date": day, "orders": 0, "revenue": 0}
+        daily_data[day]["orders"] += 1
+        if o.payment_status == "paid":
+            daily_data[day]["revenue"] += o.total
+    
+    by_day = sorted(daily_data.values(), key=lambda x: x["date"])
+    
+    # Top products
+    product_sales = {}
+    for o in orders:
+        if o.payment_status == "paid" and o.items:
+            for item in o.items:
+                pid = item.get("perfume_id", "unknown")
+                if pid not in product_sales:
+                    product_sales[pid] = {
+                        "id": pid,
+                        "name": item.get("perfume_name", "Unknown"),
+                        "quantity": 0,
+                        "revenue": 0
+                    }
+                product_sales[pid]["quantity"] += item.get("quantity", 1)
+                product_sales[pid]["revenue"] += item.get("price", 0) * item.get("quantity", 1)
+    
+    top_products = sorted(product_sales.values(), key=lambda x: x["revenue"], reverse=True)[:10]
+    
+    return {
+        "summary": {
+            "total_revenue": total_revenue,
+            "total_orders": total_orders,
+            "paid_orders": paid_orders,
+            "avg_order_value": avg_order_value
+        },
+        "by_status": by_status,
+        "by_payment_method": by_payment_method,
+        "by_day": by_day,
+        "top_products": top_products
+    }
+
+
+@admin_router.get("/reports/leads")
+async def get_leads_report(
+    period: str = Query("month"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get detailed leads report"""
+    now = datetime.now(timezone.utc)
+    
+    # Define period start
+    if period == "day":
+        start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    elif period == "week":
+        start_date = now - timedelta(days=7)
+    elif period == "month":
+        start_date = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    elif period == "quarter":
+        quarter_start = ((now.month - 1) // 3) * 3 + 1
+        start_date = now.replace(month=quarter_start, day=1, hour=0, minute=0, second=0, microsecond=0)
+    elif period == "year":
+        start_date = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+    else:
+        start_date = now - timedelta(days=30)
+    
+    # Get all leads
+    all_leads_result = await db.execute(select(Lead))
+    all_leads = all_leads_result.scalars().all()
+    
+    # Get leads in period
+    new_leads_result = await db.execute(
+        select(Lead).where(Lead.created_at >= start_date)
+    )
+    new_leads = new_leads_result.scalars().all()
+    
+    # Calculate conversion (leads who became users)
+    users_result = await db.execute(select(User))
+    users = users_result.scalars().all()
+    user_emails = {u.email for u in users}
+    converted_leads = len([l for l in all_leads if l.email in user_emails])
+    conversion_rate = (converted_leads / len(all_leads) * 100) if all_leads else 0
+    
+    # By source
+    source_counts = {}
+    for l in new_leads:
+        source = l.source or "direct"
+        if source not in source_counts:
+            source_counts[source] = 0
+        source_counts[source] += 1
+    
+    by_source = [
+        {"source": source, "count": count}
+        for source, count in source_counts.items()
+    ]
+    
+    # By day
+    daily_data = {}
+    for l in new_leads:
+        day = l.created_at.strftime("%Y-%m-%d")
+        if day not in daily_data:
+            daily_data[day] = {"date": day, "count": 0, "subscribed": 0}
+        daily_data[day]["count"] += 1
+        if l.subscribed_newsletter:
+            daily_data[day]["subscribed"] += 1
+    
+    by_day = sorted(daily_data.values(), key=lambda x: x["date"])
+    
+    return {
+        "summary": {
+            "total_leads": len(all_leads),
+            "new_leads": len(new_leads),
+            "subscribed": len([l for l in all_leads if l.subscribed_newsletter]),
+            "conversion_rate": round(conversion_rate, 1)
+        },
+        "by_source": by_source,
+        "by_day": by_day
+    }
+
