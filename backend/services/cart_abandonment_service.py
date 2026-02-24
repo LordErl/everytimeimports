@@ -9,7 +9,7 @@ from sqlalchemy import select, func, and_, or_, not_
 from sqlalchemy.orm import joinedload
 
 from models import (
-    Cart, CartItem, Lead, User, Order, Settings, 
+    Cart, Lead, User, Order, Settings, 
     Coupon, AbandonedCartNotification, Perfume
 )
 from services.notification_service import NotificationService
