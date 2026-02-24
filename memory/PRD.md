@@ -223,11 +223,20 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 - [ ] Configurar servidor WAHA real para notificações WhatsApp
 - [ ] Configurar SMTP do Google com credenciais reais
 - [ ] Upload dos certificados do Cora para produção
+- [ ] Implementar cron job para verificação automática de carrinhos abandonados
 
 ### P2 (Futuro)
 - [ ] App mobile (React Native)
-- [ ] Dashboard de analytics avançado
 - [ ] Integração com mais gateways de pagamento
+- [ ] A/B testing para campanhas de email
+- [ ] Segmentação avançada de público para campanhas
+
+### ✅ Completado Recentemente
+- [x] Dashboard de analytics avançado (24/02)
+- [x] Sistema de carrinhos abandonados (24/02)
+- [x] Campanhas de email marketing em massa (24/02)
+- [x] Relatórios avançados com exportação CSV (24/02)
+- [x] Gerenciamento de programa de fidelidade (24/02)
 
 ---
 
