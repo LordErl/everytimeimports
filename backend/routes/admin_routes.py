@@ -748,3 +748,265 @@ async def test_email_config(test_email: str, db: AsyncSession = Depends(get_db))
     if result["success"]:
         return {"status": "success", "message": f"Test email sent to {test_email}"}
     return {"status": "error", "message": result.get("error", "Unknown error")}
+
+
+# ==================== ANALYTICS ====================
+
+@admin_router.get("/analytics/dashboard")
+async def get_analytics_dashboard(
+    period: str = Query("month", description="Time period: today, yesterday, week, month, quarter, year"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get complete analytics dashboard data"""
+    analytics = AnalyticsService(db)
+    return await analytics.get_full_dashboard(period)
+
+@admin_router.get("/analytics/sales")
+async def get_sales_analytics(
+    period: str = Query("month"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get sales overview and trends"""
+    analytics = AnalyticsService(db)
+    return {
+        "overview": await analytics.get_sales_overview(period),
+        "by_day": await analytics.get_sales_by_day(period)
+    }
+
+@admin_router.get("/analytics/products")
+async def get_product_analytics(
+    period: str = Query("month"),
+    limit: int = Query(10),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get top products analytics"""
+    analytics = AnalyticsService(db)
+    return {
+        "top_products": await analytics.get_top_products(period, limit)
+    }
+
+@admin_router.get("/analytics/customers")
+async def get_customer_analytics(
+    period: str = Query("month"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get customer acquisition and retention metrics"""
+    analytics = AnalyticsService(db)
+    return await analytics.get_customer_metrics(period)
+
+@admin_router.get("/analytics/marketing")
+async def get_marketing_analytics(
+    period: str = Query("month"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get marketing funnel metrics"""
+    analytics = AnalyticsService(db)
+    return await analytics.get_marketing_metrics(period)
+
+@admin_router.get("/analytics/loyalty")
+async def get_loyalty_analytics(
+    period: str = Query("month"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get loyalty program metrics"""
+    analytics = AnalyticsService(db)
+    return await analytics.get_loyalty_metrics(period)
+
+# ==================== CART ABANDONMENT ====================
+
+@admin_router.get("/abandoned-carts")
+async def get_abandoned_carts(
+    hours: Optional[int] = Query(None, description="Hours threshold (default from settings)"),
+    status: Optional[str] = Query(None, description="Filter: notified, not_notified"),
+    has_email: Optional[bool] = Query(None),
+    has_phone: Optional[bool] = Query(None),
+    min_value: Optional[float] = Query(None),
+    max_value: Optional[float] = Query(None),
+    product_id: Optional[str] = Query(None),
+    date_from: Optional[str] = Query(None),
+    date_to: Optional[str] = Query(None),
+    skip: int = Query(0),
+    limit: int = Query(50),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get list of abandoned carts with filters"""
+    service = CartAbandonmentService(db)
+    
+    # Parse dates
+    df = datetime.fromisoformat(date_from) if date_from else None
+    dt = datetime.fromisoformat(date_to) if date_to else None
+    
+    return await service.get_abandoned_carts(
+        hours_threshold=hours,
+        status_filter=status,
+        has_email=has_email,
+        has_phone=has_phone,
+        min_value=min_value,
+        max_value=max_value,
+        product_id=product_id,
+        date_from=df,
+        date_to=dt,
+        skip=skip,
+        limit=limit
+    )
+
+@admin_router.get("/abandoned-carts/stats")
+async def get_abandonment_stats(
+    db: AsyncSession = Depends(get_db)
+):
+    """Get abandonment statistics summary"""
+    service = CartAbandonmentService(db)
+    settings = await service.get_settings()
+    
+    # Get counts
+    total_result = await service.get_abandoned_carts(limit=1000)
+    total_abandoned = total_result["total"]
+    
+    not_notified = len([c for c in total_result["items"] if not c["already_notified"]])
+    notified = total_abandoned - not_notified
+    
+    # Get notification stats
+    notifications = await service.get_notifications()
+    sent_count = len([n for n in notifications["items"] if n["status"] == "sent"])
+    converted_count = len([n for n in notifications["items"] if n["status"] == "converted"])
+    
+    return {
+        "total_abandoned": total_abandoned,
+        "not_notified": not_notified,
+        "notified": notified,
+        "notifications_sent": sent_count,
+        "conversions": converted_count,
+        "recovery_rate": round(converted_count / sent_count * 100, 1) if sent_count > 0 else 0,
+        "settings": {
+            "hours_threshold": settings.cart_abandonment_hours if settings else 48,
+            "email_enabled": settings.cart_abandonment_email_enabled if settings else True,
+            "whatsapp_enabled": settings.cart_abandonment_whatsapp_enabled if settings else True,
+            "default_coupon_id": settings.cart_abandonment_coupon_id if settings else None
+        }
+    }
+
+class CreateNotificationRequest(BaseModel):
+    cart_ids: List[str]
+    coupon_id: Optional[str] = None
+    notification_type: str = "both"  # email, whatsapp, both
+    auto_authorize: bool = False
+
+@admin_router.post("/abandoned-carts/notify")
+async def create_abandonment_notifications(
+    request: CreateNotificationRequest,
+    admin_id: str = Query(..., description="Admin ID for authorization"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Create notifications for selected abandoned carts"""
+    service = CartAbandonmentService(db)
+    
+    created = 0
+    errors = []
+    
+    for cart_id in request.cart_ids:
+        try:
+            notification = await service.create_notification(
+                cart_id=cart_id,
+                coupon_id=request.coupon_id,
+                notification_type=request.notification_type,
+                admin_id=admin_id if request.auto_authorize else None,
+                auto_authorize=request.auto_authorize
+            )
+            if notification:
+                created += 1
+            else:
+                errors.append(f"Cart {cart_id}: already notified or not found")
+        except Exception as e:
+            errors.append(f"Cart {cart_id}: {str(e)}")
+    
+    return {
+        "created": created,
+        "errors": errors,
+        "total_requested": len(request.cart_ids)
+    }
+
+class AuthorizeNotificationsRequest(BaseModel):
+    notification_ids: List[str]
+    coupon_id: Optional[str] = None
+
+@admin_router.post("/abandoned-carts/authorize")
+async def authorize_notifications(
+    request: AuthorizeNotificationsRequest,
+    admin_id: str = Query(..., description="Admin ID for authorization"),
+    db: AsyncSession = Depends(get_db)
+):
+    """Authorize pending notifications for sending"""
+    service = CartAbandonmentService(db)
+    
+    count = await service.authorize_notifications(
+        notification_ids=request.notification_ids,
+        admin_id=admin_id,
+        coupon_id=request.coupon_id
+    )
+    
+    return {
+        "authorized": count,
+        "total_requested": len(request.notification_ids)
+    }
+
+@admin_router.post("/abandoned-carts/send/{notification_id}")
+async def send_single_notification(
+    notification_id: str,
+    db: AsyncSession = Depends(get_db)
+):
+    """Send a single notification"""
+    service = CartAbandonmentService(db)
+    return await service.send_notification(notification_id)
+
+@admin_router.post("/abandoned-carts/send-all")
+async def send_all_authorized_notifications(
+    db: AsyncSession = Depends(get_db)
+):
+    """Send all authorized notifications"""
+    service = CartAbandonmentService(db)
+    return await service.send_authorized_notifications()
+
+@admin_router.get("/abandoned-carts/notifications")
+async def get_notifications_list(
+    status: Optional[str] = Query(None, description="Filter by status: pending, authorized, sent, failed, converted"),
+    skip: int = Query(0),
+    limit: int = Query(50),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get list of abandonment notifications"""
+    service = CartAbandonmentService(db)
+    return await service.get_notifications(status=status, skip=skip, limit=limit)
+
+@admin_router.put("/settings/abandonment")
+async def update_abandonment_settings(
+    hours: Optional[int] = Query(None),
+    email_enabled: Optional[bool] = Query(None),
+    whatsapp_enabled: Optional[bool] = Query(None),
+    default_coupon_id: Optional[str] = Query(None),
+    admin_email_enabled: Optional[bool] = Query(None),
+    db: AsyncSession = Depends(get_db)
+):
+    """Update cart abandonment settings"""
+    settings = await get_settings(db)
+    
+    if hours is not None:
+        settings.cart_abandonment_hours = hours
+    if email_enabled is not None:
+        settings.cart_abandonment_email_enabled = email_enabled
+    if whatsapp_enabled is not None:
+        settings.cart_abandonment_whatsapp_enabled = whatsapp_enabled
+    if default_coupon_id is not None:
+        settings.cart_abandonment_coupon_id = default_coupon_id
+    if admin_email_enabled is not None:
+        settings.admin_abandonment_email_enabled = admin_email_enabled
+    
+    await db.commit()
+    
+    return {
+        "hours_threshold": settings.cart_abandonment_hours,
+        "email_enabled": settings.cart_abandonment_email_enabled,
+        "whatsapp_enabled": settings.cart_abandonment_whatsapp_enabled,
+        "default_coupon_id": settings.cart_abandonment_coupon_id,
+        "admin_email_enabled": settings.admin_abandonment_email_enabled
+    }
+
