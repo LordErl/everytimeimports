@@ -128,6 +128,24 @@ export const adminApi = {
   
   // Order Tracking
   addOrderTracking: (orderId, data) => api.post(`/admin/orders/${orderId}/tracking`, data),
+  
+  // Analytics
+  getAnalyticsDashboard: (period) => api.get('/admin/analytics/dashboard', { params: { period } }),
+  getSalesAnalytics: (period) => api.get('/admin/analytics/sales', { params: { period } }),
+  getProductAnalytics: (period, limit) => api.get('/admin/analytics/products', { params: { period, limit } }),
+  getCustomerAnalytics: (period) => api.get('/admin/analytics/customers', { params: { period } }),
+  getMarketingAnalytics: (period) => api.get('/admin/analytics/marketing', { params: { period } }),
+  getLoyaltyAnalytics: (period) => api.get('/admin/analytics/loyalty', { params: { period } }),
+  
+  // Cart Abandonment
+  getAbandonedCarts: (params) => api.get('/admin/abandoned-carts', { params }),
+  getAbandonmentStats: () => api.get('/admin/abandoned-carts/stats'),
+  createNotifications: (data, adminId) => api.post(`/admin/abandoned-carts/notify?admin_id=${adminId}`, data),
+  authorizeNotifications: (data, adminId) => api.post(`/admin/abandoned-carts/authorize?admin_id=${adminId}`, data),
+  sendNotification: (notificationId) => api.post(`/admin/abandoned-carts/send/${notificationId}`),
+  sendAllNotifications: () => api.post('/admin/abandoned-carts/send-all'),
+  getNotifications: (params) => api.get('/admin/abandoned-carts/notifications', { params }),
+  updateAbandonmentSettings: (params) => api.put('/admin/settings/abandonment', null, { params }),
 };
 
 export const checkoutApi = {
