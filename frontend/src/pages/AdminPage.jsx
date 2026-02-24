@@ -2868,14 +2868,17 @@ export const AdminPage = () => {
         <main className="flex-1 md:pt-0 pt-14 overflow-x-hidden">
           <Routes>
             <Route index element={<Dashboard />} />
+            <Route path="analytics" element={<AnalyticsDashboard />} />
             <Route path="produtos" element={<ProductsPage />} />
             <Route path="leads" element={<LeadsPage />} />
             <Route path="pedidos" element={<OrdersPage />} />
             <Route path="promocoes" element={<PromotionsPage />} />
             <Route path="cupons" element={<CouponsPage />} />
+            <Route path="abandonados" element={<AbandonedCartsPage admin={admin} />} />
             <Route path="comentarios" element={<CommentsPage />} />
-            <Route path="campanhas" element={<CampaignsPage />} />
-            <Route path="relatorios" element={<ReportsPage />} />
+            <Route path="campanhas" element={<CampaignsPageNew />} />
+            <Route path="relatorios" element={<ReportsPageNew />} />
+            <Route path="fidelidade" element={<LoyaltyPage />} />
             <Route path="configuracoes" element={<SettingsPage />} />
           </Routes>
         </main>
