@@ -257,24 +257,22 @@ class CartAbandonmentService:
                 customer_phone = customer_phone or lead.phone
                 lead_id = lead.id
         
-        # Get cart items
-        items_result = await self.db.execute(
-            select(CartItem).where(CartItem.cart_id == cart.id)
-        )
-        items = items_result.scalars().all()
+        # Get cart items from JSON
+        items = cart.items or []
         
         cart_items = []
         for item in items:
+            perfume_id = item.get("perfume_id")
             perfume_result = await self.db.execute(
-                select(Perfume).where(Perfume.id == item.perfume_id)
+                select(Perfume).where(Perfume.id == perfume_id)
             )
             perfume = perfume_result.scalar_one_or_none()
             
             cart_items.append({
-                "perfume_id": item.perfume_id,
-                "perfume_name": perfume.name if perfume else "Unknown",
-                "quantity": item.quantity,
-                "price": item.price
+                "perfume_id": perfume_id,
+                "perfume_name": perfume.name if perfume else item.get("perfume_name", "Unknown"),
+                "quantity": item.get("quantity", 1),
+                "price": item.get("price", 0)
             })
         
         # Get coupon code
