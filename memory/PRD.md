@@ -181,11 +181,18 @@ Criar uma nova página para importseverytime.com destinada à venda de perfumes 
 │   ├── CatalogPage.jsx     # Catálogo
 │   ├── ProductPage.jsx     # Produto + Comentários
 │   ├── ComparePage.jsx     # Comparador
-│   ├── CheckoutPage.jsx    # Checkout completo (NOVO)
-│   ├── ProfilePage.jsx     # Perfil + Fidelidade (NOVO)
+│   ├── CheckoutPage.jsx    # Checkout completo
+│   ├── ProfilePage.jsx     # Perfil + Fidelidade
 │   ├── OrderTrackingPage.jsx # Rastreamento
-│   └── AdminPage.jsx       # Admin completo
+│   └── AdminPage.jsx       # Admin (refatorado)
 ├── components/
+│   ├── admin/pages/        # Páginas admin refatoradas
+│   │   ├── AnalyticsDashboard.jsx
+│   │   ├── AbandonedCartsPage.jsx
+│   │   ├── CampaignsPage.jsx
+│   │   ├── ReportsPage.jsx
+│   │   └── index.js
+│   ├── ui/                 # Componentes Shadcn
 │   └── custom/             # Componentes customizados
 └── lib/
     └── api.js              # API client atualizada
