@@ -1156,13 +1156,13 @@ async def get_leads_report(
     users_result = await db.execute(select(User))
     users = users_result.scalars().all()
     user_emails = {u.email for u in users}
-    converted_leads = len([l for l in all_leads if l.email in user_emails])
+    converted_leads = len([lead for lead in all_leads if lead.email in user_emails])
     conversion_rate = (converted_leads / len(all_leads) * 100) if all_leads else 0
     
     # By source
     source_counts = {}
-    for l in new_leads:
-        source = l.source or "direct"
+    for lead in new_leads:
+        source = lead.source or "direct"
         if source not in source_counts:
             source_counts[source] = 0
         source_counts[source] += 1
@@ -1174,12 +1174,12 @@ async def get_leads_report(
     
     # By day
     daily_data = {}
-    for l in new_leads:
-        day = l.created_at.strftime("%Y-%m-%d")
+    for lead in new_leads:
+        day = lead.created_at.strftime("%Y-%m-%d")
         if day not in daily_data:
             daily_data[day] = {"date": day, "count": 0, "subscribed": 0}
         daily_data[day]["count"] += 1
-        if l.subscribed_newsletter:
+        if lead.subscribed_newsletter:
             daily_data[day]["subscribed"] += 1
     
     by_day = sorted(daily_data.values(), key=lambda x: x["date"])
@@ -1188,7 +1188,7 @@ async def get_leads_report(
         "summary": {
             "total_leads": len(all_leads),
             "new_leads": len(new_leads),
-            "subscribed": len([l for l in all_leads if l.subscribed_newsletter]),
+            "subscribed": len([lead for lead in all_leads if lead.subscribed_newsletter]),
             "conversion_rate": round(conversion_rate, 1)
         },
         "by_source": by_source,
