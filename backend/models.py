@@ -396,3 +396,44 @@ class OrderTracking(Base):
     tracking_code = Column(String(100))
     carrier = Column(String(100))
     created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class AbandonedCartNotification(Base):
+    """Track notifications sent for abandoned carts"""
+    __tablename__ = "abandoned_cart_notifications"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    cart_id = Column(String(36), ForeignKey("carts.id", ondelete="CASCADE"), nullable=False, index=True)
+    lead_id = Column(String(36), ForeignKey("leads.id", ondelete="SET NULL"), nullable=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    
+    # Notification status
+    status = Column(String(20), default="pending")  # pending, authorized, sent, failed, converted
+    authorized_by = Column(String(36), ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
+    authorized_at = Column(DateTime(timezone=True), nullable=True)
+    
+    # Notification details
+    notification_type = Column(String(20))  # email, whatsapp, both
+    coupon_id = Column(String(36), ForeignKey("coupons.id", ondelete="SET NULL"), nullable=True)
+    coupon_code = Column(String(50))
+    
+    # Cart snapshot
+    cart_total = Column(Float, default=0)
+    items_count = Column(Integer, default=0)
+    cart_items = Column(JSON, default=list)
+    
+    # Customer info
+    customer_name = Column(String(255))
+    customer_email = Column(String(255))
+    customer_phone = Column(String(50))
+    
+    # Tracking
+    email_sent_at = Column(DateTime(timezone=True), nullable=True)
+    whatsapp_sent_at = Column(DateTime(timezone=True), nullable=True)
+    opened_at = Column(DateTime(timezone=True), nullable=True)
+    clicked_at = Column(DateTime(timezone=True), nullable=True)
+    converted_at = Column(DateTime(timezone=True), nullable=True)
+    converted_order_id = Column(String(36), nullable=True)
+    
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
