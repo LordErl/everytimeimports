@@ -169,11 +169,13 @@ const Sidebar = ({ admin, onLogout, isMobile = false }) => {
 
   const links = [
     { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
+    { to: '/admin/analytics', icon: PieChart, label: 'Analytics' },
     { to: '/admin/produtos', icon: Package, label: 'Produtos' },
     { to: '/admin/leads', icon: Users, label: 'Leads' },
     { to: '/admin/pedidos', icon: ShoppingCart, label: 'Pedidos' },
     { to: '/admin/promocoes', icon: Tag, label: 'Promoções' },
     { to: '/admin/cupons', icon: Ticket, label: 'Cupons' },
+    { to: '/admin/abandonados', icon: ShoppingBag, label: 'Carrinhos Abandonados' },
     { to: '/admin/comentarios', icon: MessageSquare, label: 'Comentários' },
     { to: '/admin/campanhas', icon: Mail, label: 'Campanhas' },
     { to: '/admin/relatorios', icon: BarChart3, label: 'Relatórios' },
