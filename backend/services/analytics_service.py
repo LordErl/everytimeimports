@@ -9,7 +9,7 @@ from sqlalchemy import select, func, and_, or_, case, distinct
 from sqlalchemy.sql import text
 
 from models import (
-    Order, User, Lead, Perfume, Cart, CartItem, 
+    Order, User, Lead, Perfume, Cart,
     Payment, Coupon, CouponUsage, LoyaltyTransaction,
     AbandonedCartNotification
 )
