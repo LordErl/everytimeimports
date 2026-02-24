@@ -230,12 +230,17 @@ class AnalyticsService:
             )
         )
         
-        # Carts with items
-        carts_with_items = await self.db.scalar(
-            select(func.count(distinct(CartItem.cart_id))).where(
-                CartItem.created_at >= start
+        # Carts with items (carts that have items array with length > 0)
+        result = await self.db.execute(
+            select(Cart).where(
+                and_(
+                    Cart.created_at >= start,
+                    Cart.total > 0
+                )
             )
         )
+        carts = result.scalars().all()
+        carts_with_items = len([c for c in carts if c.items and len(c.items) > 0])
         
         # Completed orders
         completed_orders = await self.db.scalar(
