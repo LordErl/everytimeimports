@@ -75,11 +75,9 @@ class CartAbandonmentService:
         result = await self.db.execute(query.order_by(Cart.updated_at.desc()))
         all_carts = result.scalars().all()
         
-        # Filter out carts that already have orders
-        order_cart_ids = await self.db.execute(
-            select(Order.cart_id).where(Order.cart_id.isnot(None))
-        )
-        completed_cart_ids = set(row[0] for row in order_cart_ids.fetchall())
+        # Note: Order model doesn't have cart_id, so we skip this check
+        # Carts are considered abandoned based on inactivity time only
+        completed_cart_ids = set()
         
         # Get already notified carts (pending or sent)
         notified_result = await self.db.execute(
