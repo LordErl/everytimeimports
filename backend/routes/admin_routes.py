@@ -9,12 +9,13 @@ from database import get_db
 from models import (
     Perfume, PerfumeRating, User, Admin, Lead, Cart, Order, Payment,
     Promotion, Comment, LoyaltyLevel, LoyaltyTransaction, EmailCampaign,
-    EmailLog, Settings, CommentStatusEnum, CampaignStatusEnum
+    EmailLog, Settings, CommentStatusEnum, CampaignStatusEnum, 
+    AbandonedCartNotification, Coupon
 )
 from services import (
     MercadoPagoService, CoraService, EmailService, LoyaltyService,
     get_order_confirmation_template, get_campaign_template,
-    send_order_notification
+    send_order_notification, AnalyticsService, CartAbandonmentService
 )
 
 admin_router = APIRouter(prefix="/api/admin", tags=["admin"])
