@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { adminAuthApi, adminApi, perfumeApi } from '../lib/api';
 import { Button } from '../components/ui/button';
@@ -40,8 +40,17 @@ import {
   Square,
   Eye,
   Calendar,
-  PieChart
+  PieChart,
+  Award
 } from 'lucide-react';
+
+// Import refactored admin pages
+import { 
+  AnalyticsDashboard, 
+  AbandonedCartsPage, 
+  CampaignsPage as CampaignsPageNew, 
+  ReportsPage as ReportsPageNew 
+} from '../components/admin/pages';
 
 // Admin Context
 const AdminContext = React.createContext(null);
