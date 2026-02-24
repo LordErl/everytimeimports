@@ -1511,6 +1511,682 @@ const CommentsPage = () => {
   );
 };
 
+// Analytics Dashboard Page
+const AnalyticsDashboardPage = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState('month');
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const res = await adminApi.getAnalyticsDashboard(period);
+      setData(res.data);
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [period]);
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-analytics">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-serif text-2xl">Analytics Avançado</h1>
+        <Select value={period} onValueChange={setPeriod}>
+          <SelectTrigger className="w-40 rounded-none">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="today">Hoje</SelectItem>
+            <SelectItem value="yesterday">Ontem</SelectItem>
+            <SelectItem value="week">Última Semana</SelectItem>
+            <SelectItem value="month">Este Mês</SelectItem>
+            <SelectItem value="quarter">Trimestre</SelectItem>
+            <SelectItem value="year">Este Ano</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {data && (
+        <>
+          {/* Sales Overview */}
+          <div className="grid md:grid-cols-4 gap-4 mb-6">
+            <Card className="rounded-none">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm text-zinc-500">Receita Total</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold">
+                  R$ {data.sales?.total_revenue?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || '0,00'}
+                </p>
+                <p className={`text-xs ${data.sales?.revenue_growth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {data.sales?.revenue_growth >= 0 ? '+' : ''}{data.sales?.revenue_growth}% vs período anterior
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="rounded-none">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm text-zinc-500">Total de Pedidos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold">{data.sales?.total_orders || 0}</p>
+                <p className={`text-xs ${data.sales?.orders_growth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {data.sales?.orders_growth >= 0 ? '+' : ''}{data.sales?.orders_growth}% vs período anterior
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="rounded-none">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm text-zinc-500">Ticket Médio</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold">
+                  R$ {data.sales?.avg_order_value?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || '0,00'}
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="rounded-none">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm text-zinc-500">Taxa de Abandono</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold">{data.marketing?.abandonment_rate || 0}%</p>
+                <p className="text-xs text-zinc-500">
+                  {data.marketing?.recovery_rate || 0}% taxa de recuperação
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Customer & Marketing Metrics */}
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>Clientes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-xs text-zinc-500">Novos Clientes</p>
+                    <p className="text-xl font-bold">{data.customers?.new_customers || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500">Novos Leads</p>
+                    <p className="text-xl font-bold">{data.customers?.new_leads || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500">Taxa de Conversão</p>
+                    <p className="text-xl font-bold">{data.customers?.conversion_rate || 0}%</p>
+                  </div>
+                </div>
+                <div className="mt-4 pt-4 border-t grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-xs text-zinc-500">Total de Clientes</p>
+                    <p className="text-lg font-medium">{data.customers?.total_customers || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500">Total de Leads</p>
+                    <p className="text-lg font-medium">{data.customers?.total_leads || 0}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>Fidelidade</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <p className="text-xs text-zinc-500">Pontos Emitidos</p>
+                    <p className="text-xl font-bold text-green-600">+{data.loyalty?.points_earned || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500">Pontos Resgatados</p>
+                    <p className="text-xl font-bold text-red-600">-{data.loyalty?.points_redeemed || 0}</p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {['platinum', 'gold', 'silver', 'bronze'].map((level) => (
+                    <div key={level} className="flex justify-between items-center">
+                      <span className="capitalize text-sm">{level}</span>
+                      <span className="font-medium">{data.loyalty?.users_by_level?.[level] || 0} usuários</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Top Products */}
+          <Card className="rounded-none mb-6">
+            <CardHeader>
+              <CardTitle>Top 10 Produtos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {data.top_products?.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>#</TableHead>
+                      <TableHead>Produto</TableHead>
+                      <TableHead className="text-right">Qtd Vendida</TableHead>
+                      <TableHead className="text-right">Receita</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {data.top_products.map((product, index) => (
+                      <TableRow key={product.id || index}>
+                        <TableCell className="font-medium">{index + 1}</TableCell>
+                        <TableCell>{product.name}</TableCell>
+                        <TableCell className="text-right">{product.quantity}</TableCell>
+                        <TableCell className="text-right">
+                          R$ {product.revenue?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <p className="text-center text-zinc-500 py-8">Nenhuma venda no período</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Daily Sales Chart (Simple representation) */}
+          {data.sales_by_day?.length > 0 && (
+            <Card className="rounded-none">
+              <CardHeader>
+                <CardTitle>Vendas por Dia</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-48 flex items-end gap-1">
+                  {data.sales_by_day.map((day, index) => {
+                    const maxRevenue = Math.max(...data.sales_by_day.map(d => d.revenue || 0));
+                    const height = maxRevenue > 0 ? ((day.revenue || 0) / maxRevenue) * 100 : 0;
+                    return (
+                      <div key={index} className="flex-1 flex flex-col items-center">
+                        <div 
+                          className="w-full bg-[#d4af37] rounded-t"
+                          style={{ height: `${height}%`, minHeight: day.revenue > 0 ? '4px' : '0' }}
+                          title={`R$ ${day.revenue?.toFixed(2)} - ${day.orders} pedidos`}
+                        />
+                        <span className="text-[8px] text-zinc-400 mt-1 rotate-45 origin-left">
+                          {day.date?.slice(5)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+// Abandoned Carts Page
+const AbandonedCartsPage = () => {
+  const { admin } = useContext(AdminContext);
+  const [carts, setCarts] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [coupons, setCoupons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
+  
+  // Filters
+  const [filters, setFilters] = useState({
+    status: '',
+    hasEmail: '',
+    hasPhone: '',
+    minValue: '',
+    maxValue: '',
+    productId: ''
+  });
+  
+  // Selection
+  const [selectedCarts, setSelectedCarts] = useState(new Set());
+  const [selectAll, setSelectAll] = useState(false);
+  
+  // Action modal
+  const [showActionModal, setShowActionModal] = useState(false);
+  const [actionType, setActionType] = useState(''); // notify, authorize
+  const [selectedCoupon, setSelectedCoupon] = useState('');
+  const [notificationType, setNotificationType] = useState('both');
+  const [autoAuthorize, setAutoAuthorize] = useState(false);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const params = {
+        status: filters.status || undefined,
+        has_email: filters.hasEmail === 'yes' ? true : filters.hasEmail === 'no' ? false : undefined,
+        has_phone: filters.hasPhone === 'yes' ? true : filters.hasPhone === 'no' ? false : undefined,
+        min_value: filters.minValue || undefined,
+        max_value: filters.maxValue || undefined,
+        product_id: filters.productId || undefined,
+        limit: 100
+      };
+      
+      const [cartsRes, statsRes, couponsRes] = await Promise.all([
+        adminApi.getAbandonedCarts(params),
+        adminApi.getAbandonmentStats(),
+        adminApi.getCoupons()
+      ]);
+      
+      setCarts(cartsRes.data.items || []);
+      setTotal(cartsRes.data.total || 0);
+      setStats(statsRes.data);
+      setCoupons(couponsRes.data || []);
+    } catch (error) {
+      console.error('Error fetching abandoned carts:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const applyFilters = () => {
+    fetchData();
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      status: '',
+      hasEmail: '',
+      hasPhone: '',
+      minValue: '',
+      maxValue: '',
+      productId: ''
+    });
+  };
+
+  const toggleSelectCart = (cartId) => {
+    const newSelected = new Set(selectedCarts);
+    if (newSelected.has(cartId)) {
+      newSelected.delete(cartId);
+    } else {
+      newSelected.add(cartId);
+    }
+    setSelectedCarts(newSelected);
+    setSelectAll(newSelected.size === carts.length);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectAll) {
+      setSelectedCarts(new Set());
+    } else {
+      setSelectedCarts(new Set(carts.map(c => c.cart_id)));
+    }
+    setSelectAll(!selectAll);
+  };
+
+  const handleBatchAction = async () => {
+    if (selectedCarts.size === 0) return;
+    
+    try {
+      const cartIds = Array.from(selectedCarts);
+      
+      const res = await adminApi.createNotifications({
+        cart_ids: cartIds,
+        coupon_id: selectedCoupon || null,
+        notification_type: notificationType,
+        auto_authorize: autoAuthorize
+      }, admin?.id);
+      
+      alert(`${res.data.created} notificações criadas!`);
+      setShowActionModal(false);
+      setSelectedCarts(new Set());
+      setSelectAll(false);
+      fetchData();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Erro ao criar notificações');
+    }
+  };
+
+  const sendSingleNotification = async (cartId) => {
+    try {
+      // First create and authorize
+      await adminApi.createNotifications({
+        cart_ids: [cartId],
+        coupon_id: stats?.settings?.default_coupon_id || null,
+        notification_type: 'both',
+        auto_authorize: true
+      }, admin?.id);
+      
+      alert('Notificação enviada!');
+      fetchData();
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Erro ao enviar notificação');
+    }
+  };
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-abandoned-carts">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="font-serif text-2xl">Carrinhos Abandonados</h1>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            className="rounded-none"
+            onClick={fetchData}
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Atualizar
+          </Button>
+          {selectedCarts.size > 0 && (
+            <Button 
+              className="rounded-none bg-[#d4af37] text-zinc-900"
+              onClick={() => setShowActionModal(true)}
+            >
+              <Send className="w-4 h-4 mr-2" />
+              Notificar ({selectedCarts.size})
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      {stats && (
+        <div className="grid md:grid-cols-4 gap-4 mb-6">
+          <Card className="rounded-none">
+            <CardContent className="pt-4">
+              <p className="text-xs text-zinc-500">Total Abandonados</p>
+              <p className="text-2xl font-bold">{stats.total_abandoned}</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardContent className="pt-4">
+              <p className="text-xs text-zinc-500">Não Notificados</p>
+              <p className="text-2xl font-bold text-orange-600">{stats.not_notified}</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardContent className="pt-4">
+              <p className="text-xs text-zinc-500">Notificações Enviadas</p>
+              <p className="text-2xl font-bold">{stats.notifications_sent}</p>
+            </CardContent>
+          </Card>
+          <Card className="rounded-none">
+            <CardContent className="pt-4">
+              <p className="text-xs text-zinc-500">Recuperados</p>
+              <p className="text-2xl font-bold text-green-600">{stats.conversions}</p>
+              <p className="text-xs text-zinc-500">{stats.recovery_rate}% taxa</p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Filters */}
+      <Card className="rounded-none mb-6">
+        <CardHeader className="py-3">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Filter className="w-4 h-4" />
+            Filtros
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-6 gap-4">
+            <Select value={filters.status} onValueChange={(v) => setFilters({ ...filters, status: v })}>
+              <SelectTrigger className="rounded-none">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="not_notified">Não Notificados</SelectItem>
+                <SelectItem value="notified">Notificados</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={filters.hasEmail} onValueChange={(v) => setFilters({ ...filters, hasEmail: v })}>
+              <SelectTrigger className="rounded-none">
+                <SelectValue placeholder="Email" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Qualquer</SelectItem>
+                <SelectItem value="yes">Com Email</SelectItem>
+                <SelectItem value="no">Sem Email</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={filters.hasPhone} onValueChange={(v) => setFilters({ ...filters, hasPhone: v })}>
+              <SelectTrigger className="rounded-none">
+                <SelectValue placeholder="Telefone" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Qualquer</SelectItem>
+                <SelectItem value="yes">Com Telefone</SelectItem>
+                <SelectItem value="no">Sem Telefone</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input 
+              type="number"
+              placeholder="Valor Mín."
+              value={filters.minValue}
+              onChange={(e) => setFilters({ ...filters, minValue: e.target.value })}
+              className="rounded-none"
+            />
+            <Input 
+              type="number"
+              placeholder="Valor Máx."
+              value={filters.maxValue}
+              onChange={(e) => setFilters({ ...filters, maxValue: e.target.value })}
+              className="rounded-none"
+            />
+            <div className="flex gap-2">
+              <Button variant="outline" className="rounded-none flex-1" onClick={applyFilters}>
+                Aplicar
+              </Button>
+              <Button variant="ghost" className="rounded-none" onClick={clearFilters}>
+                Limpar
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Settings */}
+      <Card className="rounded-none mb-6">
+        <CardHeader className="py-3">
+          <CardTitle className="text-sm">Configurações de Abandono</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-6">
+            <div>
+              <span className="text-xs text-zinc-500">Prazo de abandono:</span>
+              <span className="ml-2 font-medium">{stats?.settings?.hours_threshold || 48}h</span>
+            </div>
+            <div>
+              <span className="text-xs text-zinc-500">Email:</span>
+              <span className={`ml-2 ${stats?.settings?.email_enabled ? 'text-green-600' : 'text-red-600'}`}>
+                {stats?.settings?.email_enabled ? 'Ativado' : 'Desativado'}
+              </span>
+            </div>
+            <div>
+              <span className="text-xs text-zinc-500">WhatsApp:</span>
+              <span className={`ml-2 ${stats?.settings?.whatsapp_enabled ? 'text-green-600' : 'text-red-600'}`}>
+                {stats?.settings?.whatsapp_enabled ? 'Ativado' : 'Desativado'}
+              </span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Carts Table */}
+      <Card className="rounded-none">
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-10">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="p-0 h-auto"
+                    onClick={toggleSelectAll}
+                  >
+                    {selectAll ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                  </Button>
+                </TableHead>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Contato</TableHead>
+                <TableHead>Itens</TableHead>
+                <TableHead>Valor</TableHead>
+                <TableHead>Tempo</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {carts.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-zinc-500">
+                    Nenhum carrinho abandonado encontrado
+                  </TableCell>
+                </TableRow>
+              ) : (
+                carts.map((cart) => (
+                  <TableRow key={cart.cart_id}>
+                    <TableCell>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="p-0 h-auto"
+                        onClick={() => toggleSelectCart(cart.cart_id)}
+                      >
+                        {selectedCarts.has(cart.cart_id) ? (
+                          <CheckSquare className="w-4 h-4 text-[#d4af37]" />
+                        ) : (
+                          <Square className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </TableCell>
+                    <TableCell>
+                      <p className="font-medium">{cart.customer_name || 'Anônimo'}</p>
+                      <p className="text-xs text-zinc-500 capitalize">{cart.customer_type}</p>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-xs space-y-0.5">
+                        {cart.customer_email && <p>{cart.customer_email}</p>}
+                        {cart.customer_phone && <p>{cart.customer_phone}</p>}
+                        {!cart.customer_email && !cart.customer_phone && (
+                          <p className="text-zinc-400">Sem contato</p>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>{cart.items_count} itens</TableCell>
+                    <TableCell className="font-medium">
+                      R$ {cart.total?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </TableCell>
+                    <TableCell>
+                      <span className={cart.hours_abandoned > 72 ? 'text-red-600' : ''}>
+                        {cart.hours_abandoned}h
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`px-2 py-0.5 text-xs ${
+                        cart.already_notified 
+                          ? 'bg-blue-100 text-blue-800' 
+                          : 'bg-orange-100 text-orange-800'
+                      }`}>
+                        {cart.already_notified ? 'Notificado' : 'Pendente'}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      {!cart.already_notified && (cart.customer_email || cart.customer_phone) && (
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          className="h-8"
+                          onClick={() => sendSingleNotification(cart.cart_id)}
+                        >
+                          <Send className="w-3 h-3" />
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Action Modal */}
+      <Dialog open={showActionModal} onOpenChange={setShowActionModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Criar Notificações de Recuperação</DialogTitle>
+            <DialogDescription>
+              {selectedCarts.size} carrinhos selecionados
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Cupom de Desconto (opcional)</Label>
+              <Select value={selectedCoupon} onValueChange={setSelectedCoupon}>
+                <SelectTrigger className="rounded-none mt-1">
+                  <SelectValue placeholder="Selecionar cupom..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Nenhum</SelectItem>
+                  {coupons.filter(c => c.is_active).map((coupon) => (
+                    <SelectItem key={coupon.id} value={coupon.id}>
+                      {coupon.code} ({coupon.discount_type === 'percentage' ? `${coupon.discount_value}%` : `R$ ${coupon.discount_value}`})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Tipo de Notificação</Label>
+              <Select value={notificationType} onValueChange={setNotificationType}>
+                <SelectTrigger className="rounded-none mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="both">Email + WhatsApp</SelectItem>
+                  <SelectItem value="email">Apenas Email</SelectItem>
+                  <SelectItem value="whatsapp">Apenas WhatsApp</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="flex items-center gap-2">
+                <input 
+                  type="checkbox" 
+                  checked={autoAuthorize}
+                  onChange={(e) => setAutoAuthorize(e.target.checked)}
+                />
+                <span className="text-sm">Autorizar e enviar imediatamente</span>
+              </label>
+            </div>
+            <Button 
+              className="w-full rounded-none bg-[#d4af37] text-zinc-900"
+              onClick={handleBatchAction}
+            >
+              {autoAuthorize ? 'Enviar Notificações' : 'Criar para Autorização'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
 // Coupons Management Page
 const CouponsPage = () => {
   const [coupons, setCoupons] = useState([]);
