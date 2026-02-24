@@ -182,13 +182,14 @@ const Sidebar = ({ admin, onLogout, isMobile = false }) => {
     { to: '/admin/produtos', icon: Package, label: 'Produtos' },
     { to: '/admin/leads', icon: Users, label: 'Leads' },
     { to: '/admin/pedidos', icon: ShoppingCart, label: 'Pedidos' },
-    { to: '/admin/promocoes', icon: Tag, label: 'Promoções' },
+    { to: '/admin/promocoes', icon: Tag, label: 'Promocoes' },
     { to: '/admin/cupons', icon: Ticket, label: 'Cupons' },
     { to: '/admin/abandonados', icon: ShoppingBag, label: 'Carrinhos Abandonados' },
-    { to: '/admin/comentarios', icon: MessageSquare, label: 'Comentários' },
+    { to: '/admin/comentarios', icon: MessageSquare, label: 'Comentarios' },
     { to: '/admin/campanhas', icon: Mail, label: 'Campanhas' },
-    { to: '/admin/relatorios', icon: BarChart3, label: 'Relatórios' },
-    { to: '/admin/configuracoes', icon: Settings, label: 'Configurações' },
+    { to: '/admin/relatorios', icon: BarChart3, label: 'Relatorios' },
+    { to: '/admin/fidelidade', icon: Award, label: 'Fidelidade' },
+    { to: '/admin/configuracoes', icon: Settings, label: 'Configuracoes' },
   ];
 
   const isActive = (link) => {
