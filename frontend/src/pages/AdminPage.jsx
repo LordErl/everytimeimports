@@ -2805,6 +2805,319 @@ const CampaignsPage = () => {
   );
 };
 
+// Loyalty Management Page
+const LoyaltyPage = () => {
+  const [levels, setLevels] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [editingLevel, setEditingLevel] = useState(null);
+  const [showAddPoints, setShowAddPoints] = useState(null);
+  const [pointsToAdd, setPointsToAdd] = useState('');
+  const [pointsReason, setPointsReason] = useState('Bonus manual pelo admin');
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [levelsRes, usersRes, statsRes] = await Promise.all([
+        adminApi.getLoyaltyLevels(),
+        adminApi.getUsers({ limit: 50 }),
+        adminApi.getStats()
+      ]);
+      setLevels(levelsRes.data || []);
+      setUsers(usersRes.data || []);
+      setStats(statsRes.data);
+    } catch (error) {
+      console.error('Error fetching loyalty data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleUpdateLevel = async (levelId, data) => {
+    try {
+      await adminApi.updateLoyaltyLevel(levelId, data);
+      setEditingLevel(null);
+      fetchData();
+    } catch (error) {
+      alert('Erro ao atualizar nivel');
+    }
+  };
+
+  const handleAddPoints = async (userId) => {
+    if (!pointsToAdd || isNaN(parseInt(pointsToAdd))) {
+      alert('Digite um valor valido');
+      return;
+    }
+    
+    try {
+      await adminApi.addUserPoints(userId, parseInt(pointsToAdd), pointsReason);
+      alert('Pontos adicionados com sucesso!');
+      setShowAddPoints(null);
+      setPointsToAdd('');
+      fetchData();
+    } catch (error) {
+      alert('Erro ao adicionar pontos');
+    }
+  };
+
+  const getLevelColor = (level) => {
+    const colors = {
+      bronze: 'bg-amber-100 text-amber-800 border-amber-300',
+      silver: 'bg-zinc-200 text-zinc-800 border-zinc-400',
+      gold: 'bg-yellow-100 text-yellow-800 border-yellow-400',
+      platinum: 'bg-zinc-800 text-white border-zinc-600'
+    };
+    return colors[level] || 'bg-zinc-100 text-zinc-800';
+  };
+
+  if (loading) return <div className="p-6">Carregando...</div>;
+
+  return (
+    <div className="p-6" data-testid="admin-loyalty">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="font-serif text-2xl">Programa de Fidelidade</h1>
+          <p className="text-sm text-zinc-500 mt-1">
+            Gerencie niveis, pontos e beneficios dos clientes
+          </p>
+        </div>
+        <Button variant="outline" className="rounded-none" onClick={fetchData}>
+          <RefreshCw className="w-4 h-4 mr-2" />
+          Atualizar
+        </Button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid md:grid-cols-4 gap-4 mb-6">
+        {['platinum', 'gold', 'silver', 'bronze'].map((level) => (
+          <Card key={level} className={`rounded-none border-l-4 ${
+            level === 'platinum' ? 'border-l-zinc-800' :
+            level === 'gold' ? 'border-l-yellow-500' :
+            level === 'silver' ? 'border-l-zinc-400' :
+            'border-l-amber-500'
+          }`}>
+            <CardContent className="pt-4">
+              <p className="text-xs text-zinc-500 capitalize">{level}</p>
+              <p className="text-2xl font-bold">
+                {stats?.loyalty_distribution?.[level] || 0}
+              </p>
+              <p className="text-xs text-zinc-400">usuarios</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Levels Configuration */}
+      <Card className="rounded-none mb-6">
+        <CardHeader>
+          <CardTitle>Configuracao dos Niveis</CardTitle>
+          <CardDescription>Defina os requisitos e beneficios de cada nivel</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {levels.sort((a, b) => a.min_points - b.min_points).map((level) => (
+              <div 
+                key={level.id} 
+                className={`p-4 border rounded ${getLevelColor(level.name)}`}
+              >
+                {editingLevel === level.id ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <Label className="text-xs">Pontos Minimos</Label>
+                        <Input
+                          type="number"
+                          defaultValue={level.min_points}
+                          className="rounded-none mt-1 bg-white"
+                          id={`min-${level.id}`}
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Desconto (%)</Label>
+                        <Input
+                          type="number"
+                          step="0.1"
+                          defaultValue={level.discount_percentage}
+                          className="rounded-none mt-1 bg-white"
+                          id={`discount-${level.id}`}
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Multiplicador de Pontos</Label>
+                        <Input
+                          type="number"
+                          step="0.1"
+                          defaultValue={level.points_multiplier}
+                          className="rounded-none mt-1 bg-white"
+                          id={`mult-${level.id}`}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        className="rounded-none"
+                        onClick={() => {
+                          const min = document.getElementById(`min-${level.id}`).value;
+                          const discount = document.getElementById(`discount-${level.id}`).value;
+                          const mult = document.getElementById(`mult-${level.id}`).value;
+                          handleUpdateLevel(level.id, {
+                            name: level.name,
+                            min_points: parseInt(min),
+                            discount_percentage: parseFloat(discount),
+                            points_multiplier: parseFloat(mult),
+                            benefits: level.benefits
+                          });
+                        }}
+                      >
+                        Salvar
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="rounded-none"
+                        onClick={() => setEditingLevel(null)}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium capitalize text-lg">{level.name}</h3>
+                      <p className="text-sm opacity-75">
+                        A partir de {level.min_points.toLocaleString()} pontos
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-6">
+                      <div className="text-center">
+                        <p className="text-2xl font-bold">{level.discount_percentage}%</p>
+                        <p className="text-xs opacity-75">desconto</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-2xl font-bold">{level.points_multiplier}x</p>
+                        <p className="text-xs opacity-75">pontos</p>
+                      </div>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => setEditingLevel(level.id)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Users with Loyalty Points */}
+      <Card className="rounded-none">
+        <CardHeader>
+          <CardTitle>Clientes e Pontos</CardTitle>
+          <CardDescription>Gerencie os pontos dos clientes</CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Nivel</TableHead>
+                <TableHead className="text-right">Pontos</TableHead>
+                <TableHead className="text-right">Total Gasto</TableHead>
+                <TableHead className="w-24">Acoes</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {users.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-8 text-zinc-500">
+                    Nenhum cliente cadastrado
+                  </TableCell>
+                </TableRow>
+              ) : (
+                users.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell className="font-medium">{user.name}</TableCell>
+                    <TableCell className="text-zinc-500">{user.email}</TableCell>
+                    <TableCell>
+                      <span className={`px-2 py-1 text-xs rounded capitalize ${getLevelColor(user.loyalty_level)}`}>
+                        {user.loyalty_level}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right font-medium">
+                      {(user.loyalty_points || 0).toLocaleString()}
+                    </TableCell>
+                    <TableCell className="text-right text-zinc-500">
+                      R$ {(user.total_spent || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </TableCell>
+                    <TableCell>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        className="h-8"
+                        onClick={() => setShowAddPoints(user.id)}
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Add Points Dialog */}
+      <Dialog open={!!showAddPoints} onOpenChange={() => setShowAddPoints(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Adicionar Pontos</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Quantidade de Pontos</Label>
+              <Input
+                type="number"
+                value={pointsToAdd}
+                onChange={(e) => setPointsToAdd(e.target.value)}
+                className="rounded-none mt-1"
+                placeholder="Ex: 100"
+              />
+            </div>
+            <div>
+              <Label className="text-xs uppercase tracking-wider">Motivo</Label>
+              <Input
+                value={pointsReason}
+                onChange={(e) => setPointsReason(e.target.value)}
+                className="rounded-none mt-1"
+                placeholder="Ex: Bonus de aniversario"
+              />
+            </div>
+            <Button 
+              className="w-full rounded-none"
+              onClick={() => handleAddPoints(showAddPoints)}
+            >
+              Adicionar Pontos
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
 // Main Admin Page Component
 export const AdminPage = () => {
   const [admin, setAdmin] = useState(null);
