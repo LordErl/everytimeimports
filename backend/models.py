@@ -321,6 +321,14 @@ class Settings(Base):
     waha_api_key = Column(String(255))
     whatsapp_notifications_enabled = Column(Boolean, default=True)
     
+    # Cart Abandonment Settings
+    cart_abandonment_enabled = Column(Boolean, default=True)
+    cart_abandonment_hours = Column(Integer, default=48)
+    cart_abandonment_coupon_id = Column(String(36), nullable=True)
+    cart_abandonment_email_enabled = Column(Boolean, default=True)
+    cart_abandonment_whatsapp_enabled = Column(Boolean, default=True)
+    admin_abandonment_email_enabled = Column(Boolean, default=True)
+    
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
 class ChatHistory(Base):
