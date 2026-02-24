@@ -94,18 +94,15 @@ class CartAbandonmentService:
             if cart.id in completed_cart_ids:
                 continue
             
-            # Get cart items
-            items_result = await self.db.execute(
-                select(CartItem).where(CartItem.cart_id == cart.id)
-            )
-            items = items_result.scalars().all()
+            # Get cart items from JSON
+            items = cart.items or []
             
             if not items:
                 continue
             
             # Product filter
             if product_id:
-                has_product = any(item.perfume_id == product_id for item in items)
+                has_product = any(item.get("perfume_id") == product_id for item in items)
                 if not has_product:
                     continue
             
