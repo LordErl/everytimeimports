@@ -26,7 +26,7 @@ class NotificationService:
     def __init__(self, db: AsyncSession, settings: Settings):
         self.db = db
         self.settings = settings
-        self.base_url = "https://chanel-inspired-shop.preview.emergentagent.com"
+        self.base_url = "https://luxury-perfume-admin.preview.emergentagent.com"
     
     def _get_waha_service(self) -> Optional[WAHAService]:
         """Get configured WAHA service if enabled"""

@@ -23,7 +23,7 @@ class CartAbandonmentService:
     
     def __init__(self, db: AsyncSession):
         self.db = db
-        self.base_url = "https://chanel-inspired-shop.preview.emergentagent.com"
+        self.base_url = "https://luxury-perfume-admin.preview.emergentagent.com"
     
     async def get_settings(self) -> Settings:
         """Get global settings"""

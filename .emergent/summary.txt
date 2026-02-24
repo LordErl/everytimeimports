@@ -1,157 +1,133 @@
 <analysis>**original_problem_statement:**
-O usuário solicitou a criação de um site de perfumes de luxo () com inspiração na . O escopo inicial incluía um painel de administração, um assistente de IA, geração de leads e autenticação. O projeto evoluiu significativamente, passando por uma migração de banco de dados do MongoDB para o Supabase (PostgreSQL) e adicionando requisitos complexos como gateways de pagamento (Mercado Pago, Cora), um clube de fidelidade, campanhas de email marketing, moderação de comentários, um sistema de cupons, relatórios de vendas, integração com WhatsApp (WAHA) e uma página de acompanhamento de pedidos para o cliente.
+O usuário solicitou a criação de um site de perfumes de luxo () com inspiração na . O escopo do projeto cresceu para incluir um painel de administração completo, integrações com gateways de pagamento (Mercado Pago, Cora), um clube de fidelidade, campanhas de email marketing (Resend/SMTP), moderação de comentários, um sistema de cupons, relatórios de vendas, integração com WhatsApp (WAHA), uma página de acompanhamento de pedidos e, mais recentemente, um dashboard de analytics avançado e um sistema de recuperação de carrinhos abandonados.
 
 **PRODUCT REQUIREMENTS:**
-1.  **Migração de Banco de Dados:** Migrar toda a aplicação de MongoDB para Supabase (PostgreSQL). (CONCLUÍDO)
-2.  **Painel de Administração Moderno:** Gerenciar produtos, leads, promoções, cupons, campanhas de marketing, e moderar comentários.
-3.  **Configurações Avançadas:** Permitir que o administrador configure chaves de API para Mercado Pago, Banco Cora, serviço de e-mail (Resend/SMTP) e o endereço do serviço WAHA.
-4.  **Sistema de Pagamentos:** Integrar o checkout com Mercado Pago (gateway padrão) e Banco Cora (para geração de boletos).
-5.  **Clube de Compras:** Sistema de fidelidade com níveis, pontuação por compra e descontos exclusivos.
-6.  **Campanhas de E-mail:** Ferramenta para criar e enviar campanhas de marketing por e-mail, utilizando Resend ou um SMTP customizado.
-7.  **Sistema de Comentários:** Permitir que clientes comentem nos produtos, com moderação pelo administrador.
-8.  **Cupons de Desconto:** Funcionalidade para criar e gerenciar cupons de desconto.
-9.  **Relatórios de Vendas:** Uma seção no painel de administração para visualizar relatórios de vendas.
-10. **Acompanhamento de Pedido:** Uma página para o cliente rastrear o status do seu pedido.
-11. **Integração WhatsApp (WAHA):** Integração completa para notificações, com o endereço do serviço WAHA configurável pelo admin.
-12. **UI/UX:** Layout da página inicial com logo grande e texto bem enquadrado, sem cortar elementos em 100% de zoom.
+1.  **Dashboard de Analytics Avançado:** Exibir métricas chave como receita, ticket médio, taxa de conversão, produtos mais vendidos, principais fontes de tráfego, etc.
+2.  **Recuperação de Carrinho Abandonado:**
+    *   Identificar carrinhos abandonados após um período configurável pelo admin (ex: 48 horas).
+    *   Exibir uma lista de carrinhos abandonados no painel de admin com opções de filtro (por data, produto, cliente).
+    *   Permitir que o admin autorize o envio de notificações (Email e/ou WhatsApp) para recuperar esses carrinhos, seja individualmente ou em lote.
+    *   A notificação deve incluir um cupom de desconto definido pelo admin para incentivar a finalização da compra.
 
 **User's preferred language**: O idioma principal do usuário é o **português**. O próximo agente DEVE se comunicar exclusivamente em português.
 
 **what currently exists?**
-Uma aplicação full-stack (FastAPI + React) que foi completamente migrada de MongoDB para Supabase (PostgreSQL). O backend foi reestruturado em uma arquitetura modular (rotas, serviços, modelos). O painel de administração é extenso e funcional, com dashboard e páginas de configuração para pagamentos, e-mails, fidelidade, além de seções para moderação de comentários e campanhas de marketing. A seção de comentários foi adicionada à página de produtos. A estrutura backend para cupons, relatórios e integração WAHA foi iniciada.
+Uma aplicação full-stack (FastAPI + React) robusta, utilizando PostgreSQL (Supabase) como banco de dados. O backend possui uma arquitetura modular (, , ). O painel de administração é extenso e funcional, com seções para gerenciamento de cupons, relatórios, moderação de comentários e configurações de pagamentos, e-mails, fidelidade e WhatsApp. O frontend inclui uma página de checkout funcional, rastreamento de pedidos para o cliente e um perfil de usuário que exibe pontos de fidelidade. As notificações via WAHA para mudanças de status de pedido estão implementadas. A estrutura base para o dashboard de analytics e recuperação de carrinhos abandonados foi iniciada.
 
 **Last working item**:
-    - Last item agent was working: O agente estava trabalhando em duas frentes simultaneamente:
-        1.  **Frontend (UI Fix):** Corrigindo um problema de layout na página inicial (), onde os botões de ação estavam sendo cortados em 100% de zoom, conforme feedback do usuário com imagem.
-        2.  **Backend (New Features):** Construindo a estrutura para novas funcionalidades: sistema de cupons, relatórios de vendas e integração com WAHA. O agente já havia criado os modelos no banco de dados e estava criando os arquivos de rotas.
+    - Last item agent was working: O agente estava implementando o backend e o frontend para as novas funcionalidades de **Dashboard de Analytics** e **Recuperação de Carrinho Abandonado**.
+        - **Backend:** Foram criados os modelos (, , ), serviços (, ) e as rotas de API correspondentes no . A lógica foi ajustada para ler os itens do carrinho de um campo JSON, e as novas tabelas foram criadas no banco de dados.
+        - **Frontend:** O agente começou a adicionar os componentes  e  diretamente no arquivo , incluindo os links na barra lateral do admin. A implementação da UI para esses componentes está incompleta.
     - Status: IN PROGRESS
     - Agent Testing Done: N
-    - Which testing method agent to use?  para validar a correção do layout na . Para as novas funcionalidades de backend, usar  para testar os endpoints assim que estiverem prontos.
+    - Which testing method agent to use? Começar com  para validar a UI das novas páginas de admin ( e ) assim que o frontend estiver completo. Em seguida, usar  para testar os novos endpoints de backend. Finalmente, usar o  para validar o fluxo completo de ponta a ponta (filtros, seleção e envio de notificações).
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Os botões de ação na seção Hero da página inicial estão cortados na visualização em 100% de zoom. (P0 - HIGHEST)
-  
-  Issues Detail:
-  - Issue 1: 
-     - Attempted fixes: O layout já foi ajustado várias vezes para acertar o tamanho do logo. A última ação do agente foi reconhecer o novo problema e se preparar para reduzir o tamanho do logo e/ou o espaçamento vertical.
-     - Next debug checklist: 
-        1. Editar o arquivo .
-        2. No , ajustar as classes do Tailwind CSS para reduzir ligeiramente o tamanho do logo (ex: ) ou o espaçamento vertical entre os elementos (, , ).
-        3. O objetivo é garantir que o contêiner principal ( com ) caiba inteiramente na viewport de um monitor padrão (ex: 1920x1080) sem causar overflow.
-        4. Tirar um  para confirmar que o logo, o texto e os botões estão totalmente visíveis sem a necessidade de rolagem.
-     - Why fix this issue and what will be achieved with the fix? É um bug crítico de UI que impede o usuário de ver e clicar nos principais botões de call-to-action do site, prejudicando a conversão.
-     - Status: IN PROGRESS
-     - Is recurring issue? Y (o layout da homepage é um ponto de ajuste recorrente).
-     - Should Test frontend/backend/both after fix? frontend
-     - Blocked on other issue: None
+Não há bugs conhecidos pendentes. O foco principal é a conclusão da tarefa em andamento.
 
 **In progress Task List**:
-  - Task 1: Concluir o desenvolvimento do backend para as novas funcionalidades. (P0 - HIGHEST)
-     - Where to resume: O agente criou os modelos (, ) e o arquivo de rotas . O próximo passo é implementar a lógica dentro deste arquivo para os endpoints de CRUD de cupons, rastreamento de pedidos e relatórios de vendas, e depois registrar este novo router no .
-     - What will be achieved with this? O backend terá as APIs necessárias para que o frontend possa construir as interfaces de gerenciamento de cupons, página de rastreamento de pedidos e dashboard de relatórios.
+  - Task 1: Concluir o dashboard de analytics e o sistema de recuperação de carrinhos abandonados. (P0 - HIGHEST)
+
+ Task Detail:
+  - Task 1: 
+     - Where to resume: 
+        1.  **Frontend:** Continuar a implementação dos componentes  e  dentro de . É preciso construir a UI para:
+            *   Exibir os gráficos e métricas no dashboard de analytics.
+            *   Criar a tabela de carrinhos abandonados com filtros (data, produtos), checkboxes para seleção individual/total e botões para acionar o envio de notificações.
+        2.  **Backend:** Implementar o mecanismo que dispara as notificações (via Email e WAHA) quando o admin autoriza. Atualmente, a rota existe, mas precisa ser conectada ao  e ao .
+        3.  **Backend:** Criar um job/tarefa agendada (ou um endpoint para disparo manual) que popule a tabela de carrinhos abandonados, identificando carrinhos que ultrapassaram o tempo limite definido pelo admin.
+     - What will be achieved with this? O administrador terá um dashboard completo para análise de dados e uma ferramenta poderosa para recuperar vendas perdidas através de carrinhos abandonados.
      - Status: IN PROGRESS
-     - Should Test frontend/backend/both after fix? backend
+     - Should Test frontend/backend/both after fix? both
      - Blocked on something: None
 
 **Upcoming and Future Tasks**
     Upcoming Tasks:
-    - P0: Implementar os componentes de frontend para as funcionalidades recém-criadas no backend:
-        - Página para o cliente **rastrear o pedido**.
-        - Seção no painel de admin para **gerenciar cupons** (criar/editar/listar).
-        - Seção no painel de admin para visualizar **relatórios de vendas**.
-        - Campo de configuração no painel de admin para o **endereço do serviço WAHA**.
-    - P1: Implementar o fluxo de **checkout completo**, integrando com Mercado Pago e a geração de boletos do Cora.
-    - P2: Implementar a lógica do **clube de fidelidade** (pontuação, níveis, descontos) no frontend.
+    - P1: Adicionar um campo de configuração no painel de admin para que o lojista possa definir o tempo (em horas) para um carrinho ser considerado abandonado e o código do cupom de desconto a ser enviado.
+    - P2: Desenvolver a funcionalidade de campanhas de e-mail marketing, permitindo que o admin envie e-mails em massa para a base de leads, utilizando a configuração SMTP já existente.
 
     Future Tasks:
-    - P1: Utilizar a integração com **WAHA** para enviar notificações de status de pedido via WhatsApp.
-    - P2: Desenvolver a funcionalidade que permite ao admin configurar e usar um **servidor SMTP próprio** como alternativa ao Resend.
-    - P3: Finalizar a página de **campanhas de e-mail**, integrando-a com o serviço de envio.
+    - P2: Refinar a página de relatórios com mais filtros e opções de exportação.
+    - P3: Aprofundar a integração com o clube de fidelidade no frontend, mostrando o histórico de pontos e os benefícios de cada nível.
 
 **Completed work in this session**
-- **Migração de Banco de Dados:** Aplicação totalmente migrada de MongoDB para **Supabase (PostgreSQL)**, incluindo novos modelos SQLAlchemy, configuração com Alembic e um script de migração de dados.
-- **Refatoração do Backend:** O monolítico  foi reestruturado para uma arquitetura modular com diretórios ,  e .
-- **Expansão Massiva do Painel de Admin:**
-  - Criada uma nova página de configurações com abas para: Pagamentos (Mercado Pago, Cora), E-mail (Resend, SMTP), e Fidelidade.
-  - Implementadas páginas para **Moderação de Comentários** e para **Campanhas de E-mail**.
-- **Novas Funcionalidades de Frontend:**
-  - Adicionada uma seção de **Comentários de Clientes** na página do produto.
-- **UI/UX:**
-  - Concluída a implementação de **citações diversificadas** nas páginas.
-  - Layout da página inicial ajustado iterativamente para otimizar a visualização do logo e do texto.
-
-**Known issue recurrence from previous fork**
-  - O layout da seção Hero da página inicial tem sido um ponto de ajuste recorrente. O equilíbrio entre um logo grande e a visibilidade de todos os elementos na tela tem exigido múltiplas iterações.
+- **Funcionalidades Principais Implementadas:**
+  - **Sistema de Cupons:** Backend e frontend completos para criar e validar cupons de desconto.
+  - **Relatórios de Vendas:** Página de frontend funcional que exibe métricas básicas de vendas e leads.
+  - **Configuração WAHA:** Aba de configuração no painel de admin para a API do WhatsApp.
+  - **Notificações de Pedido (WAHA):** Integração para enviar notificações automáticas via WAHA quando o status de um pedido é alterado (pagamento aprovado, cancelado, etc.).
+  - **Checkout Completo:** Página de checkout funcional integrada ao carrinho.
+  - **Perfil de Usuário e Fidelidade:** Página de perfil onde o cliente pode ver seus dados e pontos de fidelidade.
+  - **Rastreamento de Pedido:** Página pública para o cliente rastrear o status do seu pedido usando o código.
+- **Correções e Melhorias:**
+  - **Correção de UI:** Resolvido o problema de layout na página inicial, onde os botões de ação estavam sendo cortados.
+  - **Refatoração do Backend:** Serviços e rotas foram organizados, e um evento de  foi adicionado para inicializar dados (níveis de fidelidade).
+  - **Banco de Dados:** Novas tabelas foram criadas e as migrações (Alembic) foram aplicadas.
+- **Testes:**
+  - As funcionalidades acima foram validadas com sucesso usando o ,  e .
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Backend:** FastAPI, PostgreSQL (via Supabase), SQLAlchemy, Alembic.
+- **Backend:** FastAPI, PostgreSQL (Supabase), SQLAlchemy, Alembic.
 - **Frontend:** React, Vite, Tailwind CSS, Shadcn/UI.
-- **Database:** Supabase (PostgreSQL).
-- **Authentication:** JWT.
-- **Integrações:** Mercado Pago, Banco Cora, Resend, WAHA (planejadas/em andamento).
+- **Background Jobs:** Será necessário um mecanismo para tarefas agendadas (verificação de carrinhos abandonados).
+- **Analytics:** Agregação de dados e visualização.
 
 **key DB schema**
-- **Product:** 
-- **Comment:** 
-- **Settings:**  (Armazena todas as configurações do admin)
-- **Coupon:**  (Novo)
-- **Order:**  (Necessário para rastreamento)
-- **WhatsappMessageLog:**  (Novo)
-
-**changes in tech stack**
-- **Database:** Migração completa de MongoDB para **Supabase (PostgreSQL)**.
+- **Cart:** 
+- **AnalyticsData:** 
+- **AbandonedCartNotification:** 
+- **Settings:**  (armazenará o tempo de abandono do carrinho e o cupom a ser usado).
 
 **All files of reference**
-- : Arquivo que precisa da correção de layout urgente.
-- : Arquivo onde a lógica para cupons e rastreamento está sendo adicionada.
-- : Contém todos os modelos do banco de dados, incluindo os recém-adicionados.
-- : Componente central para todas as configurações do admin.
-- : Documento de requisitos do produto.
+- : Arquivo principal para a implementação do frontend. **Atenção: este arquivo está muito grande e precisa ser refatorado.**
+- : Lógica para o dashboard de analytics.
+- : Lógica para o sistema de carrinhos abandonados.
+- : Onde as novas APIs foram adicionadas.
+- : Onde os novos modelos de banco de dados foram definidos.
+
+**Areas that need refactoring**:
+- O arquivo  tem mais de 2500 linhas. É crucial que o próximo agente refatore este arquivo, extraindo os componentes de cada página de admin (, , , , etc.) para seus próprios arquivos em um novo diretório, como . Isso melhorará drasticamente a manutenção e a legibilidade.
 
 **Critical Info for New Agent**
-- **Prioridade Dupla:** A tarefa mais urgente é corrigir o layout da página inicial para que os botões não fiquem cortados. Em paralelo, a construção do backend para cupons, rastreamento e relatórios deve continuar, pois é um pré-requisito para as próximas etapas do frontend.
-- **UI é Sensível:** O usuário é muito atento aos detalhes visuais. Sempre valide as alterações de UI com a  e esteja preparado para fazer ajustes finos.
-- **Credenciais:** Todas as credenciais necessárias (Supabase, Mercado Pago, Cora) já foram fornecidas e estão no . Não as solicite novamente.
-- **Estrutura do Backend:** Siga a nova estrutura modular do backend. Adicione novos endpoints aos arquivos apropriados em .
+- **Prioridade Máxima:** Finalizar a implementação da funcionalidade de dashboard de analytics e recuperação de carrinhos abandonados.
+- **Refatoração Urgente:** Antes de adicionar mais código, o agente DEVE refatorar o arquivo monolítico . Não continue a adicionar novas páginas diretamente nele. Crie componentes separados para cada página do painel de administração.
+- **Lógica de Carrinho Abandonado:** O sistema precisa de um gatilho para funcionar. Decida com o usuário se será uma tarefa agendada (cron job) ou um botão que o admin clica para processar carrinhos abandonados.
 
 **documents and test reports created in this job**
+-  (atualizado extensivamente)
 - 
-- Arquivos de migração em .
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **user:** Solicita a migração para Supabase e um grande conjunto de novas funcionalidades.
-2.  **agent:** Confirma o entendimento.
-3.  **user:** Fornece mais detalhes sobre as integrações e funcionalidades.
-4.  **agent:** Confirma e inicia a análise para a implementação.
-5.  **user:** Fornece as credenciais do Supabase, Mercado Pago e Cora.
-6.  **agent:** Pede a senha do Supabase.
-7.  **user:** Fornece a senha.
-8.  **user:** Fornece as connection strings corretas do Supabase para a região .
-9.  **user:** prossiga (Proceed).
-10. **user:** a pagina inicial melhorou muito, faça so um pequeno ajuste de zoom, para garantir que os botoes não sejam cortados. (A página inicial melhorou muito, apenas faça um pequeno ajuste de zoom para garantir que os botões não sejam cortados.) - **PENDENTE**.
+1.  **user:** Pede para implementar o checkout com Mercado Pago, notificações WAHA e exibição de pontos de fidelidade. (CONCLUÍDO)
+2.  **agent:** Confirma o plano.
+3.  **user:** Dá mais detalhes: usar ambiente de produção, notificações em todas as mudanças de status, configurar SMTP do Google e integrar checkout ao carrinho. (CONCLUÍDO)
+4.  **agent:** Confirma e inicia a implementação.
+5.  **agent:** (Após longa implementação e testes com o testing agent) O agente informa que encontrou e corrigiu um problema nas rotas de fidelidade.
+6.  **user:** continue
+7.  **agent:** Finaliza a implementação do checkout, notificações, fidelidade e SMTP, atualiza o PRD e apresenta o resumo do trabalho. (CONCLUÍDO)
+8.  **user:** Solicita a próxima grande funcionalidade: vamos trabalhar com o Dashboard de analytics avançado e adicionar o sistema de abandono de carrinho. (EM ANDAMENTO)
+9.  **agent:** Pede esclarecimentos sobre as métricas do dashboard e o funcionamento do sistema de abandono de carrinho.
+10. **user:** Esclarece os requisitos: todas as métricas são importantes, o admin deve poder autorizar o envio de notificações (individual ou em lote, com filtros), o prazo de abandono deve ser de 48h, mas configurável pelo admin. (EM ANDAMENTO - PENDENTE)
 
 **Project Health Check:**
-- **Working:** A aplicação principal está funcional sobre o novo banco de dados PostgreSQL. O painel de admin está robusto e a maioria das funcionalidades de visualização está operante.
-- **Broken:** O layout da página inicial está quebrado em 100% de zoom, escondendo os botões de ação principais.
-- **Mocked:** O checkout não está conectado a um gateway de pagamento. O clube de fidelidade e as campanhas de e-mail existem como configuração no admin, mas sem lógica funcional no frontend. As funcionalidades de cupom, rastreamento e relatórios estão em fase inicial de construção no backend, sem interface no frontend.
+- **Working:** A aplicação principal está estável e a maioria das funcionalidades está completa e testada. Checkout, notificações de pedido, sistema de cupons e rastreamento de pedido estão operacionais.
+- **Broken:** Nenhum componente principal está quebrado.
+- **Mocked/In-Progress:** O dashboard de analytics e a página de recuperação de carrinhos abandonados estão com o backend estruturado, mas a implementação do frontend está no meio e a lógica de disparo das notificações e identificação dos carrinhos precisa ser finalizada.
 
 **3rd Party Integrations**
 - **Supabase (PostgreSQL):** Totalmente integrada.
 - **Google Gemini 3 Flash:** Integrado e funcional no chatbot.
-- **Mercado Pago:** Credenciais configuradas. Implementação do checkout pendente.
-- **Banco Cora:** Credenciais configuradas. Implementação da geração de boletos pendente.
-- **Resend:** Configurado como serviço de e-mail. Implementação pendente.
-- **WAHA (WhatsApp):** Configuração no backend em andamento.
+- **Mercado Pago:** Credenciais configuradas. Checkout funcional. Webhook integrado.
+- **Banco Cora:** Credenciais configuradas. Webhook integrado.
+- **Resend/SMTP:** Configurado como serviço de e-mail com opção de SMTP customizado.
+- **WAHA (WhatsApp):** Integrado para notificações de status de pedido.
 
 **Testing status**
-  - Testing agent used after significant changes: Sim (antes da migração para o Supabase).
-  - Troubleshoot agent used after agent stuck in loop: Não.
+  - Testing agent used after significant changes: YES (usado com sucesso para validar o checkout, cupons, relatórios e notificações).
+  - Troubleshoot agent used after agent stuck in loop: NO.
   - Test files created: []
-  - Known regressions: Problema de layout na página inicial.
-
-**What agent forgot to execute**
-- O agente foi interrompido pela solicitação de correção de layout enquanto estava no meio da implementação do backend para cupons, rastreamento e relatórios. Esta tarefa de backend precisa ser retomada e concluída.</analysis>
+  - Known regressions: None.</analysis>
