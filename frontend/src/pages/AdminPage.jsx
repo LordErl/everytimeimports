@@ -32,7 +32,15 @@ import {
   Send,
   Ticket,
   MessageCircle,
-  BarChart3
+  BarChart3,
+  ShoppingBag,
+  RefreshCw,
+  Filter,
+  CheckSquare,
+  Square,
+  Eye,
+  Calendar,
+  PieChart
 } from 'lucide-react';
 
 // Admin Context
