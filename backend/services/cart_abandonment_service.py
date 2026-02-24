@@ -148,17 +148,18 @@ class CartAbandonmentService:
             # Build items list with product details
             cart_items = []
             for item in items:
+                perfume_id = item.get("perfume_id")
                 perfume_result = await self.db.execute(
-                    select(Perfume).where(Perfume.id == item.perfume_id)
+                    select(Perfume).where(Perfume.id == perfume_id)
                 )
                 perfume = perfume_result.scalar_one_or_none()
                 
                 cart_items.append({
-                    "perfume_id": item.perfume_id,
-                    "perfume_name": perfume.name if perfume else "Unknown",
-                    "brand": perfume.brand if perfume else "",
-                    "quantity": item.quantity,
-                    "price": item.price,
+                    "perfume_id": perfume_id,
+                    "perfume_name": perfume.name if perfume else item.get("perfume_name", "Unknown"),
+                    "brand": perfume.brand if perfume else item.get("brand", ""),
+                    "quantity": item.get("quantity", 1),
+                    "price": item.get("price", 0),
                     "image_url": perfume.images[0] if perfume and perfume.images else None
                 })
             
